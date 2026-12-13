@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code &amp; Barcode Generator — URL, UPI, Wi-Fi, vCard &amp; 1D</title>
+  <meta name="description" content="Create custom QR codes for URLs, plain text, UPI payments, Wi-Fi networks, and vCard contacts, or generate Code 128 and EAN-13 barcodes with live contrast checking.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="canonical" href="https://example.com/qr-code-generator.html">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Structured Data: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I create a QR code for a UPI payment or Wi-Fi network?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Select the UPI Payment or Wi-Fi Login template tab, enter the required fields such as UPI ID, payee name, optional amount, or SSID and password, and the preview updates immediately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What error correction level should I pick?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Choose M (15% recovery) for clean digital or compact codes, or H (30% recovery) when codes face print wear, small sizing, or minor surface damage."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does the generator warn about low color contrast?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Camera scanners rely on luminance difference between dark modules and light backgrounds. Low contrast can prevent reliable decoding even when a code looks clear to the eye."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does EAN-13 checksum validation work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "EAN-13 uses a 13-digit standard where the 13th digit is a weighted check digit computed from the first 12 digits. Entering 12 digits can auto-compute or validate the check digit, while 13 digits verify the existing checksum."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- Top Navigation Bar (Matches style.css layout & structure) -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="index.html" class="brand" aria-label="QR Scanner Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
+        <span>ScanFast</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">QR Scanner</a>
+        <a href="index.html#image-scanner" class="nav-link">Image Scanner</a>
+        <a href="index.html#wifi-scanner" class="nav-link">WiFi Scanner</a>
+        <a href="index.html#barcode-scanner" class="nav-link">Barcode Scanner</a>
+        <a href="qr-code-generator.html" class="nav-link active" aria-current="page">QR Generator</a>
+        <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-intro">
+      <h1>QR Code &amp; 1D Barcode Generator</h1>
+      <p class="subtitle">Live client-side generation for URLs, text, UPI, Wi-Fi, vCard contacts, Code 128, and EAN-13.</p>
+    </section>
+
+    <section class="scanner-card generator-card" aria-label="QR and Barcode Generator">
+      <!-- Template Selector Tabs -->
+      <div class="template-tabs" role="tablist" aria-label="Code Templates">
+        <button type="button" role="tab" class="tab-btn active" data-template="url" aria-selected="true">Website URL</button>
+        <button type="button" role="tab" class="tab-btn" data-template="text" aria-selected="false">Plain Text</button>
+        <button type="button" role="tab" class="tab-btn" data-template="upi" aria-selected="false">UPI Payment</button>
+        <button type="button" role="tab" class="tab-btn" data-template="wifi" aria-selected="false">Wi-Fi Login</button>
+        <button type="button" role="tab" class="tab-btn" data-template="vcard" aria-selected="false">vCard Contact</button>
+        <button type="button" role="tab" id="barcode-1d" class="tab-btn" data-template="barcode" aria-selected="false">1D Barcode</button>
+      </div>
+
+      <div class="generator-body">
+        <!-- Left Column: Inputs & Styling -->
+        <div class="generator-controls">
+          <!-- Website URL -->
+          <div class="template-fields" data-fields="url">
+            <label class="field-label" for="urlInput">Website URL</label>
+            <input type="url" id="urlInput" class="text-input" value="https://example.com" placeholder="https://example.com">
+          </div>
+
+          <!-- Plain Text -->
+          <div class="template-fields" data-fields="text" hidden>
+            <label class="field-label" for="plainTextInput">Plain Text</label>
+            <textarea id="plainTextInput" class="text-input textarea-input" rows="3" placeholder="Enter any message, note, or code...">Hello from ScanFast</textarea>
+          </div>
+
+          <!-- UPI Payment -->
+          <div class="template-fields" data-fields="upi" hidden>
+            <div class="field-group">
+              <label class="field-label" for="upiIdInput">UPI ID (VPA)</label>
+              <input type="text" id="upiIdInput" class="text-input" value="merchant@upi" placeholder="name@bank">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="upiNameInput">Payee Name</label>
+              <input type="text" id="upiNameInput" class="text-input" value="ScanFast Store" placeholder="Recipient or business name">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="upiAmountInput">Amount (Optional)</label>
+              <input type="number" id="upiAmountInput" class="text-input" min="0.01" step="0.01" placeholder="e.g. 250.00">
+            </div>
+          </div>
+
+          <!-- Wi-Fi Login -->
+          <div class="template-fields" data-fields="wifi" hidden>
+            <div class="field-group">
+              <label class="field-label" for="wifiSsidInput">Network Name (SSID)</label>
+              <input type="text" id="wifiSsidInput" class="text-input" value="HomeWiFi" placeholder="Wi-Fi SSID">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wifiPasswordInput">Password</label>
+              <input type="text" id="wifiPasswordInput" class="text-input" value="SecretPass123" placeholder="Wi-Fi password">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="wifiSecurityInput">Security Type</label>
+              <select id="wifiSecurityInput" class="text-input">
+                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">None (Open)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- vCard Contact -->
+          <div class="template-fields" data-fields="vcard" hidden>
+            <div class="field-group">
+              <label class="field-label" for="vcardNameInput">Full Name</label>
+              <input type="text" id="vcardNameInput" class="text-input" value="Alex Rivera" placeholder="Full name">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="vcardPhoneInput">Phone</label>
+              <input type="tel" id="vcardPhoneInput" class="text-input" value="+15550192834" placeholder="+1 555 019 2834">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="vcardEmailInput">Email</label>
+              <input type="email" id="vcardEmailInput" class="text-input" value="alex@example.com" placeholder="name@example.com">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="vcardOrgInput">Organization</label>
+              <input type="text" id="vcardOrgInput" class="text-input" value="ScanFast Labs" placeholder="Company or organization">
+            </div>
+          </div>
+
+          <!-- 1D Barcode -->
+          <div class="template-fields" data-fields="barcode" hidden>
+            <div class="field-group">
+              <label class="field-label" for="barcodeFormatSelect">Barcode Standard</label>
+              <select id="barcodeFormatSelect" class="text-input">
+                <option value="CODE128" selected>Code 128</option>
+                <option value="EAN13">EAN-13 (12 or 13 digits)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="barcodeValueInput">Barcode Data</label>
+              <input type="text" id="barcodeValueInput" class="text-input" value="SCAN-128-2026" placeholder="Enter value or digits">
+            </div>
+            <p id="checksumStatus" class="checksum-note" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Customization & Error Correction -->
+          <div class="custom-grid">
+            <div class="field-group">
+              <label class="field-label" for="fgColorInput">Foreground Color</label>
+              <input type="color" id="fgColorInput" class="color-input" value="#0f172a">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="bgColorInput">Background Color</label>
+              <input type="color" id="bgColorInput" class="color-input" value="#ffffff">
+            </div>
+            <div class="field-group" id="eccGroup">
+              <label class="field-label" for="eccSelect">Error Correction</label>
+              <select id="eccSelect" class="text-input">
+                <option value="M" selected>M (15% recovery)</option>
+                <option value="H">H (30% recovery)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Low Contrast Warning Banner -->
+          <div id="contrastWarning" class="status-banner error contrast-banner" role="alert" hidden>
+            Low contrast detected between foreground and background colors. Scanners may fail to read this code—use dark modules on a light background.
+          </div>
+        </div>
+
+        <!-- Right Column: Live Preview & Exports -->
+        <div class="preview-column">
+          <div class="preview-box" id="previewBox" aria-live="polite">
+            <div id="qrPreviewContainer" class="qr-preview-container"></div>
+            <svg id="barcodeSvg" class="barcode-svg" hidden></svg>
+            <canvas id="barcodeCanvas" hidden></canvas>
+          </div>
+          <p id="encodedPreviewLabel" class="encoded-payload"></p>
+
+          <div class="export-actions">
+            <button type="button" id="downloadPngBtn" class="btn btn-primary btn-sm">Download PNG</button>
+            <button type="button" id="downloadSvgBtn" class="btn btn-secondary btn-sm">Download SVG</button>
+            <button type="button" id="shareImageBtn" class="btn btn-secondary btn-sm">Share Image</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO Content Below the Fold -->
+    <section class="seo-section" aria-labelledby="how-create-heading">
+      <h2 id="how-create-heading">How to Create a QR Code</h2>
+      <ol class="steps-list">
+        <li>
+          <strong>Pick a Template Tab:</strong> Choose Website URL, Plain Text, UPI Payment, Wi-Fi Login, vCard Contact, or 1D Barcode.
+        </li>
+        <li>
+          <strong>Fill In Payload Fields:</strong> Enter your link, payment details, network credentials, contact info, or barcode digits. EAN-13 inputs validate and compute the check digit automatically.
+        </li>
+        <li>
+          <strong>Tune Colors and Export:</strong> Pick foreground and background colors, choose error correction level M or H, verify contrast, and export PNG or SVG or share directly from your device.
+        </li>
+      </ol>
+    </section>
+
+    <section class="seo-section" aria-labelledby="best-practices-heading">
+      <h2 id="best-practices-heading">Scannability Best Practices</h2>
+      <ul class="steps-list">
+        <li>
+          <strong>Maintain Strong Luminance Contrast:</strong> Pair dark foreground modules with a light background. Inverted or pastel combinations reduce camera edge detection.
+        </li>
+        <li>
+          <strong>Keep Quiet Zones Clear:</strong> Leave unobstructed margin space around QR codes and 1D barcodes so optical readers detect boundaries cleanly.
+        </li>
+        <li>
+          <strong>Match Error Correction to Print Conditions:</strong> Use <strong>M</strong> for crisp screens and clean labels; switch to <strong>H</strong> when codes may experience scuffing or small print dimensions.
+        </li>
+        <li>
+          <strong>Test Across Devices Before Printing:</strong> Scan generated codes with both iOS and Android camera apps at expected viewing distances.
+        </li>
+      </ul>
+    </section>
+
+    <section class="seo-section" aria-labelledby="gen-faq-heading">
+      <h2 id="gen-faq-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How do I create a QR code for a UPI payment or Wi-Fi network?</summary>
+          <p>Select the <strong>UPI Payment</strong> or <strong>Wi-Fi Login</strong> tab and enter your fields. The generator formats <code>upi://pay</code> links and <code>WIFI:</code> strings automatically in real time.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What error correction level should I pick?</summary>
+          <p>Use <strong>M</strong> for standard digital or compact labels, and <strong>H</strong> when higher damage tolerance is helpful for print wear.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why does the generator warn about low color contrast?</summary>
+          <p>Scanners require sufficient brightness separation between code modules and the background. Low contrast can cause scan failures even when colors look legible at a glance.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How does EAN-13 checksum validation work?</summary>
+          <p>EAN-13 relies on a 13th check digit calculated from the preceding 12 digits using alternating weights of 1 and 3. Entering 12 digits derives the check digit; entering 13 digits verifies validity.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>100% Client-Side QR &amp; Barcode Generator &bull; Live Preview &bull; PNG &amp; SVG Export</p>
+    </div>
+  </footer>
+
+  <script type="module" src="generator.js"></script>
+</body>
+</html>
