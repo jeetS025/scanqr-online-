@@ -1,9 +1,9 @@
 :root {
-  --bg-backdrop: #020617;
-  --bg-primary: #0b1120;
-  --bg-surface: #131c31;
-  --bg-surface-elevated: #1b2742;
-  --bg-surface-hover: #243354;
+  --bg-backdrop: #050811;
+  --bg-primary: #090d16;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #192236;
+  --bg-surface-hover: #222f4a;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --accent: #3b82f6;
@@ -14,19 +14,19 @@
   --warning-bg: rgba(245, 158, 11, 0.14);
   --warning-border: rgba(245, 158, 11, 0.45);
   --warning-text: #fbbf24;
-  --border: #24324d;
+  --border: #1f2a40;
   --nav-height: 66px;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-card: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
 }
 
 :root[data-theme="light"] {
-  --bg-backdrop: #e2e8f0;
-  --bg-primary: #f8fafc;
+  --bg-backdrop: #dbe4f0;
+  --bg-primary: #f4f7fb;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #f1f5f9;
+  --bg-surface-elevated: #eef2f7;
   --bg-surface-hover: #e2e8f0;
   --text-primary: #0f172a;
   --text-secondary: #475569;
@@ -39,7 +39,7 @@
   --warning-border: rgba(217, 119, 6, 0.4);
   --warning-text: #b45309;
   --border: #cbd5e1;
-  --shadow-card: 0 10px 24px -8px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 10px 24px -8px rgba(15, 23, 42, 0.1);
 }
 
 * {
@@ -95,7 +95,7 @@ body {
   justify-content: space-between;
   padding: 14px 18px;
   border-bottom: 1px solid var(--border);
-  background-color: var(--bg-primary);
+  background-color: var(--bg-surface);
   position: sticky;
   top: 0;
   z-index: 15;
@@ -138,7 +138,7 @@ body {
   height: 38px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-elevated);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -150,6 +150,7 @@ body {
 
 .theme-btn:hover {
   background-color: var(--bg-surface-hover);
+  border-color: var(--accent);
 }
 
 .theme-btn:active {
@@ -183,6 +184,16 @@ body {
 
 .hidden {
   display: none !important;
+}
+
+.offscreen-reader {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 @keyframes tabEnter {
@@ -476,7 +487,7 @@ body {
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 2px 6px;
   border-radius: 6px;
 }
 
@@ -761,4 +772,3 @@ textarea.form-control {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
