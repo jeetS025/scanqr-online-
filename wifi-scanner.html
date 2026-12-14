@@ -353,6 +353,13 @@
 
       els.stopCameraBtn.addEventListener('click', stopCamera);
     })();
+ <script type="module" src="generator.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 <link rel="manifest" href="manifest.json">
 </body>
