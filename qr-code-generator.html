@@ -51,10 +51,14 @@
       }
     ]
   }
-  <link rel="canonical" href="https://example.com/">
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
-</script>
+  <script type="module" src="generator.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>   
 </head>
 <body>
   <!-- Top Navigation Bar (Matches style.css layout & structure) -->
