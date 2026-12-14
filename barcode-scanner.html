@@ -354,6 +354,13 @@
 
       els.stopCameraBtn.addEventListener('click', stopCam);
     })();
+ <!-- Existing 1D barcode scanner <script> above -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 <link rel="manifest" href="manifest.json">
 </body>
