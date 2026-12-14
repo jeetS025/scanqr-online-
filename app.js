@@ -1,4 +1,4 @@
- (() => {
+(() => {
   'use strict';
 
   const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm';
@@ -72,12 +72,14 @@
   }
 
   function showStatus(msg, isError = false) {
+    if (!els.scannerStatus) return;
     els.scannerStatus.textContent = msg;
     els.scannerStatus.classList.toggle('error', isError);
     els.scannerStatus.hidden = false;
   }
 
   function hideStatus() {
+    if (!els.scannerStatus) return;
     els.scannerStatus.hidden = true;
   }
 
@@ -100,8 +102,8 @@
     hideStatus();
   }
 
-  els.tabImage.addEventListener('click', () => switchTab('image'));
-  els.tabCamera.addEventListener('click', () => switchTab('camera'));
+  els.tabImage?.addEventListener('click', () => switchTab('image'));
+  els.tabCamera?.addEventListener('click', () => switchTab('camera'));
 
   /* --------------------------------------------------------------------------
    * 3. Dual-Engine Image Decoder (Pass 1: Raw, Pass 2: High-Contrast Canvas)
@@ -175,7 +177,7 @@
 
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
-    const contrast = 1.75; // High contrast multiplier
+    const contrast = 1.75;
     const intercept = 128 * (1 - contrast);
 
     for (let i = 0; i < data.length; i += 4) {
@@ -191,48 +193,48 @@
   }
 
   // Drag-and-Drop & File Input
-  els.chooseImageBtn.addEventListener('click', (e) => {
+  els.chooseImageBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     els.fileInput.click();
   });
 
-  els.dropZone.addEventListener('click', () => {
+  els.dropZone?.addEventListener('click', () => {
     if (els.imagePreviewWrap.hidden) els.fileInput.click();
   });
 
-  els.dropZone.addEventListener('keydown', (e) => {
+  els.dropZone?.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && els.imagePreviewWrap.hidden) {
       e.preventDefault();
       els.fileInput.click();
     }
   });
 
-  els.fileInput.addEventListener('change', (e) => {
+  els.fileInput?.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) {
       decodeImageFile(e.target.files[0]);
     }
   });
 
   ['dragenter', 'dragover'].forEach((evt) => {
-    els.dropZone.addEventListener(evt, (e) => {
+    els.dropZone?.addEventListener(evt, (e) => {
       e.preventDefault();
       els.dropZone.classList.add('drag-over');
     });
   });
 
   ['dragleave', 'drop'].forEach((evt) => {
-    els.dropZone.addEventListener(evt, (e) => {
+    els.dropZone?.addEventListener(evt, (e) => {
       e.preventDefault();
       els.dropZone.classList.remove('drag-over');
     });
   });
 
-  els.dropZone.addEventListener('drop', (e) => {
+  els.dropZone?.addEventListener('drop', (e) => {
     const file = e.dataTransfer?.files?.[0];
     if (file) decodeImageFile(file);
   });
 
-  els.clearImageBtn.addEventListener('click', (e) => {
+  els.clearImageBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     els.fileInput.value = '';
     els.previewImg.removeAttribute('src');
@@ -242,7 +244,7 @@
   });
 
   // Clipboard Paste Button & Global Ctrl+V / Cmd+V Listener
-  els.pasteImageBtn.addEventListener('click', async (e) => {
+  els.pasteImageBtn?.addEventListener('click', async (e) => {
     e.stopPropagation();
     try {
       if (!navigator.clipboard || !navigator.clipboard.read) {
@@ -280,10 +282,10 @@
   /* --------------------------------------------------------------------------
    * 4. Camera Mode (On-Demand Start, Zoom, Torch, Switch Camera)
    * ----------------------------------------------------------------------- */
-  els.startCameraBtn.addEventListener('click', () => startCamera());
-  els.stopCameraBtn.addEventListener('click', () => stopCamera());
+  els.startCameraBtn?.addEventListener('click', () => startCamera());
+  els.stopCameraBtn?.addEventListener('click', () => stopCamera());
 
-  els.switchCameraBtn.addEventListener('click', async () => {
+  els.switchCameraBtn?.addEventListener('click', async () => {
     if (videoDevices.length < 2) return;
     currentDeviceIndex = (currentDeviceIndex + 1) % videoDevices.length;
     await startCamera(videoDevices[currentDeviceIndex].deviceId);
@@ -338,7 +340,6 @@
 
     const caps = track.getCapabilities();
 
-    // Zoom slider
     if (caps.zoom) {
       els.zoomWrap.hidden = false;
       els.zoomSlider.min = caps.zoom.min ?? 1;
@@ -352,7 +353,6 @@
       els.zoomWrap.hidden = true;
     }
 
-    // Torch / Flashlight toggle
     if (caps.torch) {
       torchOn = false;
       els.torchBtn.hidden = false;
@@ -396,7 +396,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 5. Smart Result Panel & Payload Parsers
+   * 5. Smart Result Panel & Payload Parsers (URL, WhatsApp, UPI, Wi-Fi, 1D)
    * ----------------------------------------------------------------------- */
   function handleDecodeSuccess(result, passLabel) {
     const text = result.getText();
@@ -420,6 +420,7 @@
   }
 
   function formatBarcodeName(formatCode) {
+    if (typeof formatCode === 'string' && formatCode.trim()) return formatCode;
     const map = {
       0: 'AZTEC',
       1: 'CODABAR',
@@ -441,11 +442,24 @@
     return map[formatCode] || String(formatCode || 'CODE');
   }
 
+  function isWhatsAppUrl(str) {
+    return /^(https?:\/\/((wa\.me\/)|(www\.|api\.|chat\.)?whatsapp\.com\/)|whatsapp:\/\/)/i.test(str);
+  }
+
   function buildSmartActions(text, formatName) {
     const trimmed = text.trim();
 
-    // 1. URL Action
-    if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    // 0. WhatsApp QR / Link Action
+    if (isWhatsAppUrl(trimmed)) {
+      const waBtn = document.createElement('a');
+      waBtn.href = trimmed;
+      waBtn.target = '_blank';
+      waBtn.rel = 'noopener noreferrer nofollow';
+      waBtn.className = 'btn btn-primary btn-sm';
+      waBtn.textContent = 'Open in WhatsApp';
+      els.smartActions.appendChild(waBtn);
+    } else if (/^https?:\/\/\S+$/i.test(trimmed)) {
+      // 1. General URL Action
       const linkBtn = document.createElement('a');
       linkBtn.href = trimmed;
       linkBtn.target = '_blank';
@@ -468,13 +482,11 @@
     if (/^WIFI:/i.test(trimmed)) {
       const wifi = parseWifiString(trimmed);
       if (wifi) {
-        let revealed = false;
         const wifiBtn = document.createElement('button');
         wifiBtn.type = 'button';
         wifiBtn.className = 'btn btn-primary btn-sm';
         wifiBtn.textContent = 'Show & Copy Wi-Fi Password';
         wifiBtn.addEventListener('click', () => {
-          revealed = !revealed;
           els.wifiDetails.hidden = false;
           els.wifiDetails.textContent = `Network (SSID): ${wifi.ssid || 'N/A'} | Security: ${wifi.type || 'None'} | Password: ${wifi.password || '(No password)'}`;
           if (wifi.password) {
@@ -560,7 +572,8 @@
 
   function renderHistory() {
     const list = getHistory();
-    els.historyCount.textContent = String(list.length);
+    if (els.historyCount) els.historyCount.textContent = String(list.length);
+    if (!els.historyList) return;
     els.historyList.innerHTML = '';
 
     if (!list.length) {
@@ -599,28 +612,30 @@
     });
   }
 
-  els.historyToggleBtn.addEventListener('click', () => {
+  els.historyToggleBtn?.addEventListener('click', () => {
     const isHidden = els.historyDrawer.hidden;
     els.historyDrawer.hidden = !isHidden;
     els.historyToggleBtn.setAttribute('aria-expanded', String(isHidden));
   });
 
-  els.historyEnabledToggle.checked = isHistoryEnabled();
-  els.historyEnabledToggle.addEventListener('change', (e) => {
-    localStorage.setItem(HISTORY_ENABLED_KEY, String(e.target.checked));
-  });
+  if (els.historyEnabledToggle) {
+    els.historyEnabledToggle.checked = isHistoryEnabled();
+    els.historyEnabledToggle.addEventListener('change', (e) => {
+      localStorage.setItem(HISTORY_ENABLED_KEY, String(e.target.checked));
+    });
+  }
 
-  els.clearHistoryBtn.addEventListener('click', () => {
+  els.clearHistoryBtn?.addEventListener('click', () => {
     localStorage.removeItem(HISTORY_KEY);
     renderHistory();
   });
 
-  els.exportJsonBtn.addEventListener('click', () => {
+  els.exportJsonBtn?.addEventListener('click', () => {
     const data = JSON.stringify(getHistory(), null, 2);
     downloadFile(data, 'scan-history.json', 'application/json');
   });
 
-  els.exportCsvBtn.addEventListener('click', () => {
+  els.exportCsvBtn?.addEventListener('click', () => {
     const rows = [['Timestamp', 'Format', 'Text']];
     getHistory().forEach((item) => {
       rows.push([
@@ -653,7 +668,7 @@
     deferredInstallPrompt = e;
   });
 
-  els.installAppBtn.addEventListener('click', async () => {
+  els.installAppBtn?.addEventListener('click', async () => {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
