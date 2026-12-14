@@ -7,9 +7,8 @@
   <meta name="description" content="Create custom QR codes for URLs, plain text, UPI payments, Wi-Fi networks, and vCard contacts, or generate Code 128 and EAN-13 barcodes with live contrast checking.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://example.com/qr-code-generator.html">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-
 
   <!-- Structured Data: FAQPage -->
   <script type="application/ld+json">
@@ -51,17 +50,10 @@
       }
     ]
   }
-  <script type="module" src="generator.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>   
+  </script>
 </head>
 <body>
-  <!-- Top Navigation Bar (Matches style.css layout & structure) -->
+  <!-- Top Navigation Bar -->
   <header class="site-header">
     <div class="container nav-container">
       <a href="index.html" class="brand" aria-label="QR Scanner Home">
@@ -76,9 +68,10 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
-        <a href="index.html#image-scanner" class="nav-link">Image Scanner</a>
-        <a href="index.html#wifi-scanner" class="nav-link">WiFi Scanner</a>
-        <a href="index.html#barcode-scanner" class="nav-link">Barcode Scanner</a>
+        <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
+        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
+        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
+        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link active" aria-current="page">QR Generator</a>
         <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
       </nav>
@@ -300,6 +293,12 @@
   </footer>
 
   <script type="module" src="generator.js"></script>
-<link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
