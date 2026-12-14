@@ -7,8 +7,8 @@
   <meta name="description" content="Scan 1D product and shipping barcodes including EAN-13, UPC-A, and Code 128 from images or camera with instant Amazon and Google product lookup.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://example.com/barcode-scanner.html">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
 </head>
 <body>
   <header class="site-header">
@@ -28,6 +28,7 @@
         <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link active" aria-current="page">Barcode Scanner</a>
+        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
         <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
       </nav>
@@ -110,6 +111,7 @@
       let zxingPromise = null;
       let reader = null;
       let camControls = null;
+      let deferredInstallPrompt = null;
 
       const els = {
         tabImage: document.getElementById('tabImage'),
@@ -135,7 +137,8 @@
         resultBadge: document.getElementById('resultBadge'),
         resultPassInfo: document.getElementById('resultPassInfo'),
         resultText: document.getElementById('resultText'),
-        lookupActions: document.getElementById('lookupActions')
+        lookupActions: document.getElementById('lookupActions'),
+        installAppBtn: document.getElementById('installAppBtn')
       };
 
       function showStatus(msg, isError = false) {
@@ -151,7 +154,6 @@
         }
         const mod = await zxingPromise;
         if (!reader) {
-          // Prioritize 1D formats: EAN-13, UPC-A, Code 128, EAN-8, UPC-E, Code 39
           const hints = new Map();
           const formats = [
             mod.BarcodeFormat.EAN_13,
@@ -170,6 +172,7 @@
       }
 
       function formatName(code, mod) {
+        if (typeof code === 'string' && code.trim()) return code;
         if (mod?.BarcodeFormat) {
           for (const [k, v] of Object.entries(mod.BarcodeFormat)) {
             if (v === code) return k;
@@ -353,8 +356,24 @@
       }
 
       els.stopCameraBtn.addEventListener('click', stopCam);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      els.installAppBtn?.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showStatus('To install: open your browser menu and select "Add to Home Screen" or "Install App".');
+        }
+      });
     })();
- <!-- Existing 1D barcode scanner <script> above -->
+  </script>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -362,6 +381,5 @@
       });
     }
   </script>
-<link rel="manifest" href="manifest.json">
 </body>
 </html>
