@@ -1,0 +1,23 @@
+{
+  "name": "ScanFast — QR & Barcode Scanner & Generator",
+  "short_name": "ScanFast",
+  "description": "Fast, private, browser-based QR code and 1D barcode scanner and generator.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
