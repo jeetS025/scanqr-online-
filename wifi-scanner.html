@@ -7,8 +7,8 @@
   <meta name="description" content="Scan Wi-Fi QR codes from images, screenshots, or camera to extract SSID, password, and security protocol with one-click copy buttons.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://example.com/wifi-scanner.html">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
 </head>
 <body>
   <header class="site-header">
@@ -28,6 +28,7 @@
         <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link active" aria-current="page">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
+        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
         <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
       </nav>
@@ -133,6 +134,7 @@
       let zxingPromise = null;
       let reader = null;
       let camControls = null;
+      let deferredInstallPrompt = null;
 
       const els = {
         tabImage: document.getElementById('tabImage'),
@@ -161,7 +163,8 @@
         wifiSecValue: document.getElementById('wifiSecValue'),
         copySsidBtn: document.getElementById('copySsidBtn'),
         copyPassBtn: document.getElementById('copyPassBtn'),
-        copySecBtn: document.getElementById('copySecBtn')
+        copySecBtn: document.getElementById('copySecBtn'),
+        installAppBtn: document.getElementById('installAppBtn')
       };
 
       function showStatus(msg, isError = false) {
@@ -184,6 +187,8 @@
         const isImg = mode === 'image';
         els.tabImage.classList.toggle('active', isImg);
         els.tabCamera.classList.toggle('active', !isImg);
+        els.tabImage.setAttribute('aria-selected', String(isImg));
+        els.tabCamera.setAttribute('aria-selected', String(!isImg));
         els.panelImage.hidden = !isImg;
         els.panelCamera.hidden = isImg;
         if (isImg) stopCamera();
@@ -219,7 +224,7 @@
         els.wifiSecValue.textContent = parsed.security;
         els.wifiResultPanel.hidden = false;
 
-        els.copySsidBtn.onclick = () => copyVal(parsed.ssid, els.copySsidBtn);
+        els.copySsidBtn.onclick = () => copyVal(parsed.ssid === 'N/A' ? '' : parsed.ssid, els.copySsidBtn);
         els.copyPassBtn.onclick = () => copyVal(parsed.password === '(None)' ? '' : parsed.password, els.copyPassBtn);
         els.copySecBtn.onclick = () => copyVal(parsed.security, els.copySecBtn);
       }
@@ -244,8 +249,8 @@
         const factor = 1.75;
         const offset = 128 * (1 - factor);
         for (let i = 0; i < d.length; i += 4) {
-          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const v = Math.min(255, Math.max(0, g * factor + offset));
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const v = Math.min(255, Math.max(0, gray * factor + offset));
           d[i] = d[i + 1] = d[i + 2] = v;
         }
         ctx.putImageData(imgData, 0, 0);
@@ -304,7 +309,7 @@
             const mime = item.types.find((t) => t.startsWith('image/'));
             if (mime) { scanFile(await item.getType(mime)); return; }
           }
-          showStatus('No image in clipboard.', true);
+          showStatus('No image found in clipboard.', true);
         } catch (_) {
           showStatus('Press Ctrl+V or Cmd+V to paste a screenshot.', true);
         }
@@ -352,8 +357,24 @@
       }
 
       els.stopCameraBtn.addEventListener('click', stopCamera);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      els.installAppBtn?.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showStatus('To install: open your browser menu and select "Add to Home Screen" or "Install App".');
+        }
+      });
     })();
- <script type="module" src="generator.js"></script>
+  </script>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -361,6 +382,5 @@
       });
     }
   </script>
-<link rel="manifest" href="manifest.json">
 </body>
 </html>
