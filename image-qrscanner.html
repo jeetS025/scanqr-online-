@@ -7,8 +7,8 @@
   <meta name="description" content="Upload, drag-and-drop, or paste (Ctrl+V / Cmd+V) any image or screenshot to decode QR codes locally in your browser.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://example.com/image-qr-scanner.html">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
 </head>
 <body>
   <header class="site-header">
@@ -28,6 +28,7 @@
         <a href="image-qr-scanner.html" class="nav-link active" aria-current="page">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
+        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
         <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
       </nav>
@@ -88,6 +89,7 @@
       const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm';
       let zxingPromise = null;
       let reader = null;
+      let deferredInstallPrompt = null;
 
       const els = {
         dropZone: document.getElementById('dropZone'),
@@ -103,7 +105,8 @@
         resultBadge: document.getElementById('resultBadge'),
         resultPassInfo: document.getElementById('resultPassInfo'),
         resultText: document.getElementById('resultText'),
-        resultActions: document.getElementById('resultActions')
+        resultActions: document.getElementById('resultActions'),
+        installAppBtn: document.getElementById('installAppBtn')
       };
 
       function showStatus(msg, isError = false) {
@@ -125,7 +128,15 @@
       function renderActions(text) {
         els.resultActions.innerHTML = '';
         const trimmed = text.trim();
-        if (/^https?:\/\/\S+$/i.test(trimmed)) {
+        if (/^(https?:\/\/((wa\.me\/)|(www\.|api\.|chat\.)?whatsapp\.com\/)|whatsapp:\/\/)/i.test(trimmed)) {
+          const waBtn = document.createElement('a');
+          waBtn.href = trimmed;
+          waBtn.target = '_blank';
+          waBtn.rel = 'noopener noreferrer nofollow';
+          waBtn.className = 'btn btn-primary btn-sm';
+          waBtn.textContent = 'Open in WhatsApp';
+          els.resultActions.appendChild(waBtn);
+        } else if (/^https?:\/\/\S+$/i.test(trimmed)) {
           const openBtn = document.createElement('a');
           openBtn.href = trimmed;
           openBtn.target = '_blank';
@@ -243,8 +254,24 @@
           }
         }
       });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      els.installAppBtn?.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showStatus('To install: open your browser menu and select "Add to Home Screen" or "Install App".');
+        }
+      });
     })();
-<!-- Existing image QR scanner <script> above -->
+  </script>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -252,6 +279,5 @@
       });
     }
   </script>
-<link rel="manifest" href="manifest.json">
 </body>
 </html>
