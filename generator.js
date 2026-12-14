@@ -1,5 +1,5 @@
-import QRCodeStyling from 'https://cdn.jsdelivr.net/npm/qr-code-styling/+esm'; //
-import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'; //
+import QRCodeStyling from 'https://cdn.jsdelivr.net/npm/qr-code-styling/+esm';
+import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js';
 
 (() => {
   'use strict';
@@ -252,6 +252,9 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
       }
 
       try {
+        if (typeof window.JsBarcode !== 'function') {
+          throw new Error('JsBarcode not loaded');
+        }
         window.JsBarcode(els.barcodeSvg, value, {
           format,
           lineColor: fg,
@@ -317,8 +320,8 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
   ];
 
   watchInputs.forEach((input) => {
-    input.addEventListener('input', renderPreview);
-    input.addEventListener('change', renderPreview);
+    input?.addEventListener('input', renderPreview);
+    input?.addEventListener('change', renderPreview);
   });
 
   /* --------------------------------------------------------------------------
@@ -335,6 +338,7 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
 
   async function getPngBlob() {
     if (activeTemplate === 'barcode') {
+      const rect = els.barcodeSvg.getBoundingClientRect();
       const serializer = new XMLSerializer();
       const svgString = serializer.serializeToString(els.barcodeSvg);
       const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
@@ -345,8 +349,10 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
         img.onload = () => {
           const canvas = els.barcodeCanvas;
           const scale = 2;
-          canvas.width = (img.width || 300) * scale;
-          canvas.height = (img.height || 130) * scale;
+          const baseW = img.width || rect.width || 300;
+          const baseH = img.height || rect.height || 130;
+          canvas.width = Math.round(baseW * scale);
+          canvas.height = Math.round(baseH * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           URL.revokeObjectURL(url);
@@ -379,7 +385,7 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
     URL.revokeObjectURL(url);
   }
 
-  els.downloadPngBtn.addEventListener('click', async () => {
+  els.downloadPngBtn?.addEventListener('click', async () => {
     try {
       const blob = await getPngBlob();
       const baseName = activeTemplate === 'barcode' ? `barcode-${currentBarcodeValue || 'code'}` : `qr-${activeTemplate}`;
@@ -389,7 +395,7 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
     }
   });
 
-  els.downloadSvgBtn.addEventListener('click', async () => {
+  els.downloadSvgBtn?.addEventListener('click', async () => {
     try {
       const raw = await getSvgBlob();
       const blob = raw instanceof Blob ? raw : new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
@@ -400,7 +406,7 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
     }
   });
 
-  els.shareImageBtn.addEventListener('click', async () => {
+  els.shareImageBtn?.addEventListener('click', async () => {
     try {
       const pngBlob = await getPngBlob();
       const filename = activeTemplate === 'barcode' ? 'barcode.png' : 'qr-code.png';
@@ -432,6 +438,8 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
+    } else {
+      els.encodedPreviewLabel.textContent = 'Use your browser menu to install or add to home screen.';
     }
   });
 
