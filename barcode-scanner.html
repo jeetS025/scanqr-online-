@@ -6,14 +6,51 @@
   <title>Online 1D Barcode Scanner — EAN-13, UPC-A &amp; Code 128 Lookup</title>
   <meta name="description" content="Scan 1D product and shipping barcodes including EAN-13, UPC-A, and Code 128 from images or camera with instant Amazon and Google product lookup.">
   <meta name="theme-color" content="#0f172a">
-  <link rel="canonical" href="https://example.com/barcode-scanner.html">
+  <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ScanFast — Online 1D Barcode Scanner",
+        "url": "https://pages.dev",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which 1D barcode formats can I scan online?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This scanner decodes EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, and ITF barcodes from uploaded images, screenshots, or your device camera."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I look up product details after scanning a barcode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Once decoded, one-tap buttons let you search the barcode number directly on Amazon or Google."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand" aria-label="QR Scanner Home">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1"/>
           <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -25,7 +62,7 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
-        <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link active" aria-current="page">Barcode Scanner</a>
         <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
@@ -51,14 +88,15 @@
         <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false">Camera</button>
       </div>
 
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
       <div id="panelImage" class="tab-panel" role="tabpanel">
         <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or paste a barcode image">
-          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
           <div id="dropPrompt" class="drop-prompt">
             <p class="drop-title">Drop a barcode image or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd></p>
             <p class="drop-hint">Optimized for EAN-13, UPC-A, and Code 128</p>
             <div class="drop-actions">
-              <button type="button" id="chooseImageBtn" class="btn btn-primary">Choose Image</button>
+              <label for="fileInput" id="chooseImageBtn" class="btn btn-primary">Choose Image</label>
               <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste</button>
             </div>
           </div>
@@ -96,21 +134,37 @@
         <div id="lookupActions" class="smart-actions"></div>
       </div>
     </section>
+
+    <section class="seo-section" aria-labelledby="barcode-faq-heading">
+      <h2 id="barcode-faq-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Which 1D barcode formats can I scan online?</summary>
+          <p>This scanner decodes <strong>EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39</strong>, and <strong>ITF</strong> barcodes from uploaded photos, screenshots, or your live camera.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I get the best camera focus on small product barcodes?</summary>
+          <p>Hold the barcode horizontally inside the guide rectangle in bright light, keeping your phone about 15–20 cm away so the camera lens focuses sharply on the vertical bars.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
+    <div class="container footer-wrap">
       <p>100% Client-Side 1D Barcode Decoder &bull; EAN-13, UPC-A &amp; Code 128</p>
+      <nav class="footer-links">
+        <a href="index.html">QR Scanner</a>
+        <a href="qr-code-generator.html#barcode-1d">Barcode Generator</a>
+      </nav>
     </div>
   </footer>
-
-  <script>
+<script>
     (() => {
       'use strict';
-      const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm';
+      const ZXING_UMD = 'https://unpkg.com';
       let zxingPromise = null;
       let reader = null;
-      let camControls = null;
       let deferredInstallPrompt = null;
 
       const els = {
@@ -147,34 +201,51 @@
         els.scannerStatus.hidden = false;
       }
 
-      async function get1DReader() {
-        if (!zxingPromise) {
-          showStatus('Loading 1D barcode decoder...');
-          zxingPromise = import(ZXING_CDN);
-        }
-        const mod = await zxingPromise;
-        if (!reader) {
-          const hints = new Map();
-          const formats = [
-            mod.BarcodeFormat.EAN_13,
-            mod.BarcodeFormat.UPC_A,
-            mod.BarcodeFormat.CODE_128,
-            mod.BarcodeFormat.EAN_8,
-            mod.BarcodeFormat.UPC_E,
-            mod.BarcodeFormat.CODE_39
-          ].filter(Boolean);
-          if (mod.DecodeHintType && formats.length) {
-            hints.set(mod.DecodeHintType.POSSIBLE_FORMATS, formats);
+      function get1DReader() {
+        if (zxingPromise) return zxingPromise;
+        showStatus('Loading 1D barcode decoder...');
+        zxingPromise = new Promise((resolve, reject) => {
+          if (window.ZXing) {
+            reader = createConfiguredReader(window.ZXing);
+            resolve({ ZXing: window.ZXing, reader });
+            return;
           }
-          reader = new mod.BrowserMultiFormatReader(hints);
-        }
-        return { mod, reader };
+          const s = document.createElement('script');
+          s.src = ZXING_UMD;
+          s.onload = () => {
+            reader = createConfiguredReader(window.ZXing);
+            resolve({ ZXing: window.ZXing, reader });
+          };
+          s.onerror = () => {
+            zxingPromise = null;
+            reject(new Error('Failed to load barcode library.'));
+          };
+          document.head.appendChild(s);
+        });
+        return zxingPromise;
       }
 
-      function formatName(code, mod) {
+      function createConfiguredReader(ZXing) {
+        const hints = new Map();
+        const formats = [
+          ZXing.BarcodeFormat.EAN_13,
+          ZXing.BarcodeFormat.UPC_A,
+          ZXing.BarcodeFormat.CODE_128,
+          ZXing.BarcodeFormat.EAN_8,
+          ZXing.BarcodeFormat.UPC_E,
+          ZXing.BarcodeFormat.CODE_39,
+          ZXing.BarcodeFormat.ITF
+        ].filter(Boolean);
+        if (ZXing.DecodeHintType && formats.length) {
+          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+        }
+        return new ZXing.BrowserMultiFormatReader(hints);
+      }
+
+      function formatName(code, ZXing) {
         if (typeof code === 'string' && code.trim()) return code;
-        if (mod?.BarcodeFormat) {
-          for (const [k, v] of Object.entries(mod.BarcodeFormat)) {
+        if (ZXing?.BarcodeFormat) {
+          for (const [k, v] of Object.entries(ZXing.BarcodeFormat)) {
             if (v === code) return k;
           }
         }
@@ -186,14 +257,14 @@
         const q = encodeURIComponent(codeValue.trim());
 
         const amazonLink = document.createElement('a');
-        amazonLink.href = `https://www.amazon.com/s?k=${q}`;
+        amazonLink.href = `https://amazon.in{q}`;
         amazonLink.target = '_blank';
         amazonLink.rel = 'noopener noreferrer nofollow';
         amazonLink.className = 'btn btn-primary btn-sm';
         amazonLink.textContent = 'Search on Amazon';
 
         const googleLink = document.createElement('a');
-        googleLink.href = `https://www.google.com/search?q=${q}`;
+        googleLink.href = `https://google.com{q}`;
         googleLink.target = '_blank';
         googleLink.rel = 'noopener noreferrer nofollow';
         googleLink.className = 'btn btn-secondary btn-sm';
@@ -212,10 +283,10 @@
         els.lookupActions.append(amazonLink, googleLink, copyBtn);
       }
 
-      function onBarcodeDecoded(res, mod, passLabel) {
+      function onBarcodeDecoded(res, ZXing, passLabel) {
         const val = res.getText();
         els.scannerStatus.hidden = true;
-        els.resultBadge.textContent = formatName(res.getBarcodeFormat(), mod);
+        els.resultBadge.textContent = formatName(res.getBarcodeFormat(), ZXing);
         els.resultPassInfo.textContent = passLabel;
         els.resultText.textContent = val;
         renderLookupButtons(val);
@@ -240,15 +311,14 @@
         ctx.putImageData(imgData, 0, 0);
         return canvas;
       }
-
-      async function decodeBarcodeFile(file) {
+async function decodeBarcodeFile(file) {
         if (!file || !file.type.startsWith('image/')) return;
         const url = URL.createObjectURL(file);
         els.previewImg.src = url;
         els.dropPrompt.hidden = true;
         els.imagePreviewWrap.hidden = false;
         try {
-          const { mod, reader: r } = await get1DReader();
+          const { ZXing, reader: r } = await get1DReader();
           await new Promise((res, rej) => {
             if (els.previewImg.complete && els.previewImg.naturalWidth) return res();
             els.previewImg.onload = res;
@@ -256,10 +326,13 @@
           });
           try {
             const res = await r.decodeFromImageElement(els.previewImg);
-            onBarcodeDecoded(res, mod, 'Standard pass');
+            onBarcodeDecoded(res, ZXing, 'Standard pass');
           } catch (_) {
-            const retry = r.decodeFromCanvas(boostContrastCanvas(els.previewImg));
-            onBarcodeDecoded(retry, mod, 'High-contrast pass');
+            const canvas = boostContrastCanvas(els.previewImg);
+            const lum = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+            const bmp = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
+            const retry = new ZXing.MultiFormatReader().decode(bmp);
+            onBarcodeDecoded(retry, ZXing, 'High-contrast pass');
           }
         } catch (_) {
           showStatus('No 1D barcode detected. Ensure bars are sharp and well-lit.', true);
@@ -283,7 +356,7 @@
         els.panelImage.hidden = true;
       });
 
-      els.chooseImageBtn.addEventListener('click', (e) => { e.stopPropagation(); els.fileInput.click(); });
+      els.chooseImageBtn.addEventListener('click', (e) => { e.stopPropagation(); });
       els.dropZone.addEventListener('click', () => { if (els.imagePreviewWrap.hidden) els.fileInput.click(); });
       els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) decodeBarcodeFile(e.target.files[0]); });
       els.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropZone.classList.add('drag-over'); });
@@ -303,6 +376,10 @@
       els.pasteImageBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         try {
+          if (!navigator.clipboard?.read) {
+            showStatus('On mobile, tap Choose Image to pick a screenshot, or press Ctrl+V on a keyboard.');
+            return;
+          }
           const items = await navigator.clipboard.read();
           for (const item of items) {
             const mime = item.types.find((t) => t.startsWith('image/'));
@@ -310,7 +387,7 @@
           }
           showStatus('No image found in clipboard.', true);
         } catch (_) {
-          showStatus('Press Ctrl+V or Cmd+V to paste a barcode image.', true);
+          showStatus('Press Ctrl+V or Cmd+V directly on the page, or tap Choose Image.');
         }
       });
 
@@ -327,15 +404,14 @@
 
       els.startCameraBtn.addEventListener('click', async () => {
         try {
-          const { mod, reader: r } = await get1DReader();
+          const { ZXing, reader: r } = await get1DReader();
           els.cameraPlaceholder.hidden = true;
           els.cameraVideo.hidden = false;
           els.scanReticle.hidden = false;
           els.cameraControls.hidden = false;
-          camControls = await r.decodeFromVideoDevice(undefined, els.cameraVideo, (res, _err, ctrl) => {
+          r.decodeFromVideoDevice(null, els.cameraVideo, (res) => {
             if (res) {
-              onBarcodeDecoded(res, mod, 'Live camera');
-              ctrl.stop();
+              onBarcodeDecoded(res, ZXing, 'Live camera');
               stopCam();
             }
           });
@@ -346,7 +422,7 @@
       });
 
       function stopCam() {
-        if (camControls) { try { camControls.stop(); } catch (_) {} camControls = null; }
+        if (reader) { try { reader.reset(); } catch (_) {} }
         els.cameraVideo.srcObject?.getTracks().forEach((t) => t.stop());
         els.cameraVideo.srcObject = null;
         els.cameraVideo.hidden = true;
@@ -377,7 +453,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
