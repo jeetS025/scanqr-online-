@@ -1,5 +1,5 @@
 {
-  "id": "./",
+  "id": "./", 
   "name": "ScanFast — QR & Barcode Scanner & Generator",
   "short_name": "ScanFast",
   "description": "Fast, private, browser-based QR code and 1D barcode scanner and generator.",
