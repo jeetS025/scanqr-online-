@@ -1,4 +1,4 @@
-(() => {
+(() => { 
   'use strict';
 
   const QR_LIB_CDN = 'https://unpkg.com';
