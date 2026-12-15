@@ -1,12 +1,17 @@
-import QRCodeStyling from 'https://cdn.jsdelivr.net/npm/qr-code-styling/+esm';
-import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js';
-
 (() => {
   'use strict';
 
+  const QR_LIB_CDN = 'https://unpkg.com';
+  const BARCODE_LIB_CDN = 'https://unpkg.com';
+
+  let currentTemplate = 'url';
+  let qrCodeInstance = null;
+  let libsReadyPromise = null;
+  let deferredInstallPrompt = null;
+
   const els = {
-    tabs: Array.from(document.querySelectorAll('.template-tabs .tab-btn')),
-    fieldSections: Array.from(document.querySelectorAll('.template-fields')),
+    tabBtns: document.querySelectorAll('.template-tabs .tab-btn'),
+    fieldPanels: document.querySelectorAll('.template-fields'),
     urlInput: document.getElementById('urlInput'),
     plainTextInput: document.getElementById('plainTextInput'),
     upiIdInput: document.getElementById('upiIdInput'),
@@ -27,7 +32,6 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
     eccGroup: document.getElementById('eccGroup'),
     eccSelect: document.getElementById('eccSelect'),
     contrastWarning: document.getElementById('contrastWarning'),
-    previewBox: document.getElementById('previewBox'),
     qrPreviewContainer: document.getElementById('qrPreviewContainer'),
     barcodeSvg: document.getElementById('barcodeSvg'),
     barcodeCanvas: document.getElementById('barcodeCanvas'),
@@ -38,399 +42,349 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
     installAppBtn: document.getElementById('installAppBtn')
   };
 
-  let activeTemplate = 'url';
-  let currentBarcodeValue = '';
-  let deferredInstallPrompt = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(s);
+    });
+  }
 
-  const qrInstance = new QRCodeStyling({
-    width: 240,
-    height: 240,
-    type: 'svg',
-    data: 'https://example.com',
-    margin: 8,
-    qrOptions: {
-      errorCorrectionLevel: 'M'
-    },
-    dotsOptions: {
-      color: '#0f172a',
-      type: 'square'
-    },
-    backgroundOptions: {
-      color: '#ffffff'
-    },
-    cornersSquareOptions: {
-      color: '#0f172a',
-      type: 'square'
-    },
-    cornersDotOptions: {
-      color: '#0f172a',
-      type: 'square'
-    }
-  });
+  function ensureLibraries() {
+    if (libsReadyPromise) return libsReadyPromise;
+    libsReadyPromise = Promise.all([
+      window.QRCodeStyling ? Promise.resolve() : loadScript(QR_LIB_CDN),
+      window.JsBarcode ? Promise.resolve() : loadScript(BARCODE_LIB_CDN)
+    ]);
+    return libsReadyPromise;
+  }
 
-  qrInstance.append(els.qrPreviewContainer);
+  function selectTemplate(templateName) {
+    currentTemplate = templateName;
 
-  /* --------------------------------------------------------------------------
-   * 1. Template Tabs & Payload Builders
-   * ----------------------------------------------------------------------- */
-  function setTemplate(template) {
-    activeTemplate = template;
-
-    els.tabs.forEach((tab) => {
-      const selected = tab.dataset.template === template;
-      tab.classList.toggle('active', selected);
-      tab.setAttribute('aria-selected', String(selected));
+    els.tabBtns.forEach((btn) => {
+      const isMatch = btn.dataset.template === templateName;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
     });
 
-    els.fieldSections.forEach((section) => {
-      section.hidden = section.dataset.fields !== template;
+    els.fieldPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.fields !== templateName;
     });
 
-    const isBarcode = template === 'barcode';
-    els.eccGroup.hidden = isBarcode;
-    els.qrPreviewContainer.hidden = isBarcode;
-    els.barcodeSvg.hidden = !isBarcode;
+    const isBarcode = templateName === 'barcode';
+    if (els.eccGroup) els.eccGroup.hidden = isBarcode;
+    if (els.qrPreviewContainer) els.qrPreviewContainer.hidden = isBarcode;
+    if (els.barcodeSvg) els.barcodeSvg.hidden = !isBarcode;
 
-    renderPreview();
+    renderCode();
   }
 
-  els.tabs.forEach((tab) => {
-    tab.addEventListener('click', () => setTemplate(tab.dataset.template));
+  els.tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectTemplate(btn.dataset.template);
+    });
   });
 
-  function escapeWifiField(val) {
-    return String(val || '').replace(/([\\;,:"])/g, '\\$1');
-  }
-
-  function buildQrPayload() {
-    switch (activeTemplate) {
-      case 'url': {
-        const raw = els.urlInput.value.trim();
-        if (!raw) return 'https://example.com';
-        return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-      }
-      case 'text':
-        return els.plainTextInput.value || ' ';
-      case 'upi': {
-        const pa = encodeURIComponent(els.upiIdInput.value.trim() || 'merchant@upi');
-        const pn = encodeURIComponent(els.upiNameInput.value.trim() || 'Payee');
-        const amtRaw = els.upiAmountInput.value.trim();
-        const am = amtRaw && Number(amtRaw) > 0 ? `&am=${encodeURIComponent(Number(amtRaw).toFixed(2))}` : '';
-        return `upi://pay?pa=${pa}&pn=${pn}${am}&cu=INR`;
-      }
-      case 'wifi': {
-        const type = els.wifiSecurityInput.value;
-        const ssid = escapeWifiField(els.wifiSsidInput.value);
-        const pass = escapeWifiField(els.wifiPasswordInput.value);
-        const hiddenFlag = 'false';
-        return type === 'nopass'
-          ? `WIFI:T:nopass;S:${ssid};H:${hiddenFlag};;`
-          : `WIFI:T:${type};S:${ssid};P:${pass};H:${hiddenFlag};;`;
-      }
-      case 'vcard': {
-        const name = els.vcardNameInput.value.trim() || 'Contact';
-        const tel = els.vcardPhoneInput.value.trim();
-        const email = els.vcardEmailInput.value.trim();
-        const org = els.vcardOrgInput.value.trim();
-        const lines = [
-          'BEGIN:VCARD',
-          'VERSION:3.0',
-          `FN:${name}`,
-          `N:${name};;;;`
-        ];
-        if (org) lines.push(`ORG:${org}`);
-        if (tel) lines.push(`TEL;TYPE=CELL:${tel}`);
-        if (email) lines.push(`EMAIL:${email}`);
-        lines.push('END:VCARD');
-        return lines.join('\n');
-      }
-      default:
-        return 'https://example.com';
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-   * 2. EAN-13 Checksum Validation & Barcode Rendering
-   * ----------------------------------------------------------------------- */
   function computeEan13CheckDigit(twelveDigits) {
     let sum = 0;
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 12; i++) {
       const digit = Number(twelveDigits[i]);
       sum += i % 2 === 0 ? digit : digit * 3;
     }
     return (10 - (sum % 10)) % 10;
   }
 
-  function resolveBarcodeInput(format, rawInput) {
-    const trimmed = rawInput.trim();
+  function validateAndFormatBarcode(format, rawValue) {
+    const val = (rawValue || '').trim();
+    if (!els.checksumStatus) return { valid: Boolean(val), value: val };
+
     if (format === 'CODE128') {
-      const val = trimmed || 'SCAN-128-2026';
-      els.checksumStatus.textContent = `Code 128 encodes ${val.length} character(s).`;
-      els.checksumStatus.classList.remove('invalid');
-      return { valid: true, value: val };
+      els.checksumStatus.textContent = val ? 'Code 128 ready (supports letters, numbers, and symbols).' : 'Enter text or numbers.';
+      els.checksumStatus.classList.toggle('invalid', !val);
+      return { valid: Boolean(val), value: val };
     }
 
-    // EAN-13 expects 12 or 13 numeric digits
-    const digitsOnly = trimmed.replace(/\D/g, '');
+    // EAN-13 Validation
+    const digitsOnly = val.replace(/\D/g, '');
     if (digitsOnly.length === 12) {
       const check = computeEan13CheckDigit(digitsOnly);
       const full13 = `${digitsOnly}${check}`;
-      els.checksumStatus.textContent = `Computed EAN-13 check digit: ${check} → ${full13}`;
+      els.checksumStatus.textContent = `Auto-computed check digit: ${check} → Full EAN-13: ${full13}`;
       els.checksumStatus.classList.remove('invalid');
       return { valid: true, value: full13 };
     }
 
     if (digitsOnly.length === 13) {
-      const expectedCheck = computeEan13CheckDigit(digitsOnly.slice(0, 12));
-      const actualCheck = Number(digitsOnly[12]);
-      if (expectedCheck === actualCheck) {
-        els.checksumStatus.textContent = `Valid EAN-13 checksum (check digit ${actualCheck}).`;
+      const expected = computeEan13CheckDigit(digitsOnly.slice(0, 12));
+      const actual = Number(digitsOnly[12]);
+      if (expected === actual) {
+        els.checksumStatus.textContent = `Valid EAN-13 checksum (${actual}).`;
         els.checksumStatus.classList.remove('invalid');
         return { valid: true, value: digitsOnly };
+      } else {
+        els.checksumStatus.textContent = `Invalid EAN-13 check digit (${actual}). Expected ${expected}.`;
+        els.checksumStatus.classList.add('invalid');
+        return { valid: false, value: digitsOnly };
       }
-      els.checksumStatus.textContent = `Invalid EAN-13 checksum: expected ${expectedCheck}, got ${actualCheck}.`;
-      els.checksumStatus.classList.add('invalid');
-      return { valid: false, value: digitsOnly };
     }
 
-    els.checksumStatus.textContent = 'EAN-13 requires 12 digits (auto-checksum) or 13 digits (verified checksum).';
+    els.checksumStatus.textContent = `EAN-13 requires 12 or 13 numeric digits (currently ${digitsOnly.length}).`;
     els.checksumStatus.classList.add('invalid');
     return { valid: false, value: digitsOnly };
   }
 
-  /* --------------------------------------------------------------------------
-   * 3. WCAG Contrast Ratio Check
-   * ----------------------------------------------------------------------- */
-  function hexToRgb(hex) {
-    const clean = String(hex || '').replace('#', '');
-    if (clean.length !== 6) return { r: 0, g: 0, b: 0 };
-    return {
-      r: parseInt(clean.slice(0, 2), 16),
-      g: parseInt(clean.slice(2, 4), 16),
-      b: parseInt(clean.slice(4, 6), 16)
-    };
-  }
+  function buildPayload() {
+    switch (currentTemplate) {
+      case 'url':
+        return (els.urlInput?.value || '').trim() || 'https://pages.dev';
 
-  function relativeLuminance({ r, g, b }) {
-    const toLinear = (c) => {
-      const s = c / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+      case 'text':
+        return (els.plainTextInput?.value || '').trim() || 'Hello from ScanFast';
+
+      case 'upi': {
+        const pa = encodeURIComponent((els.upiIdInput?.value || '').trim() || 'merchant@upi');
+        const pn = encodeURIComponent((els.upiNameInput?.value || '').trim() || 'Merchant');
+        const am = (els.upiAmountInput?.value || '').trim();
+        let uri = `upi://pay?pa=${pa}&pn=${pn}&cu=INR`;
+        if (am && Number(am) > 0) uri += `&am=${encodeURIComponent(am)}`;
+        return uri;
+      }
+
+      case 'wifi': {
+        const ssid = (els.wifiSsidInput?.value || '').replace(/([\\;,:])/g, '\\$1');
+        const pass = (els.wifiPasswordInput?.value || '').replace(/([\\;,:])/g, '\\$1');
+        const sec = els.wifiSecurityInput?.value || 'WPA';
+        return sec === 'nopass'
+          ? `WIFI:T:nopass;S:${ssid};;`
+          : `WIFI:T:${sec};S:${ssid};P:${pass};;`;
+      }
+
+      case 'vcard': {
+        const name = (els.vcardNameInput?.value || '').trim();
+        const phone = (els.vcardPhoneInput?.value || '').trim();
+        const email = (els.vcardEmailInput?.value || '').trim();
+        const org = (els.vcardOrgInput?.value || '').trim();
+        return [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${name}`,
+          org ? `ORG:${org}` : '',
+          phone ? `TEL;TYPE=CELL:${phone}` : '',
+          email ? `EMAIL:${email}` : '',
+          'END:VCARD'
+        ].filter(Boolean).join('\n');
+      }
+
+      case 'barcode': {
+        const fmt = els.barcodeFormatSelect?.value || 'CODE128';
+        return validateAndFormatBarcode(fmt, els.barcodeValueInput?.value);
+      }
+
+      default:
+        return 'https://pages.dev';
+    }
+  }
+function getRelativeLuminance(hex) {
+    const clean = hex.replace('#', '');
+    const rgb = [0, 2, 4].map((offset) => {
+      const v = parseInt(clean.slice(offset, offset + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
   }
 
   function checkContrast(fgHex, bgHex) {
-    const l1 = relativeLuminance(hexToRgb(fgHex));
-    const l2 = relativeLuminance(hexToRgb(bgHex));
-    const lighter = Math.max(l1, l2);
-    const darker = Math.min(l1, l2);
-    const ratio = (lighter + 0.05) / (darker + 0.05);
-    const isLowContrast = ratio < 3.0;
-    els.contrastWarning.hidden = !isLowContrast;
+    if (!els.contrastWarning) return;
+    const l1 = getRelativeLuminance(fgHex);
+    const l2 = getRelativeLuminance(bgHex);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const isLightOnDark = l1 > l2;
+    els.contrastWarning.hidden = ratio >= 3.0 && !isLightOnDark;
   }
 
-  /* --------------------------------------------------------------------------
-   * 4. Live Preview Renderer
-   * ----------------------------------------------------------------------- */
-  function renderPreview() {
-    const fg = els.fgColorInput.value;
-    const bg = els.bgColorInput.value;
-    const ecc = els.eccSelect.value;
+  async function renderCode() {
+    try {
+      await ensureLibraries();
+    } catch (err) {
+      if (els.encodedPreviewLabel) els.encodedPreviewLabel.textContent = err.message;
+      return;
+    }
 
+    const fg = els.fgColorInput?.value || '#0f172a';
+    const bg = els.bgColorInput?.value || '#ffffff';
     checkContrast(fg, bg);
-    els.previewBox.style.backgroundColor = bg;
 
-    if (activeTemplate === 'barcode') {
-      const format = els.barcodeFormatSelect.value;
-      const { valid, value } = resolveBarcodeInput(format, els.barcodeValueInput.value);
-      currentBarcodeValue = value;
+    if (currentTemplate === 'barcode') {
+      const fmt = els.barcodeFormatSelect?.value || 'CODE128';
+      const result = buildPayload();
+      if (els.encodedPreviewLabel) els.encodedPreviewLabel.textContent = result.value || '';
 
-      if (!valid || !value) {
-        els.barcodeSvg.innerHTML = '';
-        els.encodedPreviewLabel.textContent = 'Enter a valid barcode number to render.';
+      if (!result.valid || !result.value) {
+        if (els.barcodeSvg) els.barcodeSvg.innerHTML = '';
         return;
       }
 
       try {
-        if (typeof window.JsBarcode !== 'function') {
-          throw new Error('JsBarcode not loaded');
-        }
-        window.JsBarcode(els.barcodeSvg, value, {
-          format,
+        window.JsBarcode(els.barcodeSvg, result.value, {
+          format: fmt,
           lineColor: fg,
           background: bg,
-          width: format === 'EAN13' ? 2 : 1.8,
+          width: 2,
           height: 90,
           displayValue: true,
-          margin: 10
+          margin: 12
         });
-        els.encodedPreviewLabel.textContent = `${format}: ${value}`;
       } catch (_) {
-        els.barcodeSvg.innerHTML = '';
-        els.encodedPreviewLabel.textContent = 'Unable to render barcode with current input.';
+        if (els.checksumStatus) {
+          els.checksumStatus.textContent = 'Invalid characters for selected barcode format.';
+          els.checksumStatus.classList.add('invalid');
+        }
       }
       return;
     }
 
-    const payload = buildQrPayload();
-    els.encodedPreviewLabel.textContent = payload;
+    // QR Code Rendering
+    const payload = buildPayload();
+    const ecc = els.eccSelect?.value || 'M';
+    if (els.encodedPreviewLabel) {
+      els.encodedPreviewLabel.textContent = payload.length > 90 ? `${payload.slice(0, 90)}…` : payload;
+    }
 
-    qrInstance.update({
+    const options = {
+      width: 240,
+      height: 240,
+      type: 'svg',
       data: payload,
-      qrOptions: {
-        errorCorrectionLevel: ecc
-      },
-      dotsOptions: {
-        color: fg,
-        type: 'square'
-      },
-      backgroundOptions: {
-        color: bg
-      },
-      cornersSquareOptions: {
-        color: fg,
-        type: 'square'
-      },
-      cornersDotOptions: {
-        color: fg,
-        type: 'square'
+      margin: 8,
+      qrOptions: { errorCorrectionLevel: ecc },
+      dotsOptions: { color: fg, type: 'rounded' },
+      backgroundOptions: { color: bg },
+      cornersSquareOptions: { color: fg, type: 'extra-rounded' },
+      cornersDotOptions: { color: fg }
+    };
+
+    if (!qrCodeInstance) {
+      qrCodeInstance = new window.QRCodeStyling(options);
+      if (els.qrPreviewContainer) {
+        els.qrPreviewContainer.innerHTML = '';
+        qrCodeInstance.append(els.qrPreviewContainer);
       }
+    } else {
+      qrCodeInstance.update(options);
+    }
+  }
+
+  // Export Helpers (PNG, SVG, Share)
+  function svgToPngBlob(svgEl, scale = 2) {
+    return new Promise((resolve, reject) => {
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+
+      img.onload = () => {
+        const bbox = svgEl.getBoundingClientRect();
+        const w = (Number(svgEl.getAttribute('width')) || bbox.width || 300) * scale;
+        const h = (Number(svgEl.getAttribute('height')) || bbox.height || 150) * scale;
+        const canvas = els.barcodeCanvas || document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Failed to rasterize SVG'));
+      };
+      img.src = url;
     });
   }
 
-  // Bind live updates across all inputs
-  const watchInputs = [
-    els.urlInput,
-    els.plainTextInput,
-    els.upiIdInput,
-    els.upiNameInput,
-    els.upiAmountInput,
-    els.wifiSsidInput,
-    els.wifiPasswordInput,
-    els.wifiSecurityInput,
-    els.vcardNameInput,
-    els.vcardPhoneInput,
-    els.vcardEmailInput,
-    els.vcardOrgInput,
-    els.barcodeFormatSelect,
-    els.barcodeValueInput,
-    els.fgColorInput,
-    els.bgColorInput,
-    els.eccSelect
-  ];
-
-  watchInputs.forEach((input) => {
-    input?.addEventListener('input', renderPreview);
-    input?.addEventListener('change', renderPreview);
-  });
-
-  /* --------------------------------------------------------------------------
-   * 5. Export Actions: Download PNG, Download SVG, Web Share Image
-   * ----------------------------------------------------------------------- */
-  function getSvgBlob() {
-    if (activeTemplate === 'barcode') {
-      const serializer = new XMLSerializer();
-      const svgString = serializer.serializeToString(els.barcodeSvg);
-      return new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    }
-    return qrInstance.getRawData('svg');
-  }
-
   async function getPngBlob() {
-    if (activeTemplate === 'barcode') {
-      const rect = els.barcodeSvg.getBoundingClientRect();
-      const serializer = new XMLSerializer();
-      const svgString = serializer.serializeToString(els.barcodeSvg);
-      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = els.barcodeCanvas;
-          const scale = 2;
-          const baseW = img.width || rect.width || 300;
-          const baseH = img.height || rect.height || 130;
-          canvas.width = Math.round(baseW * scale);
-          canvas.height = Math.round(baseH * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          URL.revokeObjectURL(url);
-          canvas.toBlob((blob) => {
-            if (blob) resolve(blob);
-            else reject(new Error('PNG export failed'));
-          }, 'image/png');
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error('Image load failed'));
-        };
-        img.src = url;
-      });
+    if (currentTemplate === 'barcode') {
+      return svgToPngBlob(els.barcodeSvg, 2);
     }
-
-    const raw = await qrInstance.getRawData('png');
-    if (raw instanceof Blob) return raw;
-    return new Blob([raw], { type: 'image/png' });
+    if (!qrCodeInstance) throw new Error('QR code not ready');
+    return qrCodeInstance.getRawData('png');
   }
 
-  function triggerBlobDownload(blob, filename) {
+  async function getSvgBlob() {
+    if (currentTemplate === 'barcode') {
+      const svgStr = new XMLSerializer().serializeToString(els.barcodeSvg);
+      return new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    }
+    if (!qrCodeInstance) throw new Error('QR code not ready');
+    return qrCodeInstance.getRawData('svg');
+  }
+
+  function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
     URL.revokeObjectURL(url);
   }
 
   els.downloadPngBtn?.addEventListener('click', async () => {
     try {
       const blob = await getPngBlob();
-      const baseName = activeTemplate === 'barcode' ? `barcode-${currentBarcodeValue || 'code'}` : `qr-${activeTemplate}`;
-      triggerBlobDownload(blob, `${baseName}.png`);
-    } catch (_) {
-      els.encodedPreviewLabel.textContent = 'Could not generate PNG download.';
+      triggerDownload(blob, `scanfast-${currentTemplate}.png`);
+    } catch (err) {
+      alert(err.message);
     }
   });
 
   els.downloadSvgBtn?.addEventListener('click', async () => {
     try {
-      const raw = await getSvgBlob();
-      const blob = raw instanceof Blob ? raw : new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
-      const baseName = activeTemplate === 'barcode' ? `barcode-${currentBarcodeValue || 'code'}` : `qr-${activeTemplate}`;
-      triggerBlobDownload(blob, `${baseName}.svg`);
-    } catch (_) {
-      els.encodedPreviewLabel.textContent = 'Could not generate SVG download.';
+      const blob = await getSvgBlob();
+      triggerDownload(blob, `scanfast-${currentTemplate}.svg`);
+    } catch (err) {
+      alert(err.message);
     }
   });
 
   els.shareImageBtn?.addEventListener('click', async () => {
     try {
-      const pngBlob = await getPngBlob();
-      const filename = activeTemplate === 'barcode' ? 'barcode.png' : 'qr-code.png';
-      const file = new File([pngBlob], filename, { type: 'image/png' });
-
+      const blob = await getPngBlob();
+      const file = new File([blob], `scanfast-${currentTemplate}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: 'Generated Code',
+          title: 'ScanFast Code',
+          text: 'Generated with ScanFast QR & Barcode Generator',
           files: [file]
         });
       } else {
-        triggerBlobDownload(pngBlob, filename);
+        triggerDownload(blob, `scanfast-${currentTemplate}.png`);
       }
-    } catch (_) {
-      // User cancelled share or share API unavailable
-    }
+    } catch (_) {}
   });
 
-  /* --------------------------------------------------------------------------
-   * 6. PWA Install Prompt
-   * ----------------------------------------------------------------------- */
+  // Bind live updates to all inputs
+  document.querySelectorAll('.generator-controls input, .generator-controls select, .generator-controls textarea').forEach((el) => {
+    el.addEventListener('input', renderCode);
+    el.addEventListener('change', renderCode);
+  });
+
+  // Switch to barcode tab automatically if URL hash is #barcode-1d
+  function handleHashRoute() {
+    if (window.location.hash === '#barcode-1d') {
+      selectTemplate('barcode');
+    }
+  }
+  window.addEventListener('hashchange', handleHashRoute);
+
+  // PWA Install Prompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    if (els.installAppBtn) els.installAppBtn.hidden = false;
   });
 
   els.installAppBtn?.addEventListener('click', async () => {
@@ -439,10 +393,14 @@ import 'https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js'
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
     } else {
-      els.encodedPreviewLabel.textContent = 'Use your browser menu to install or add to home screen.';
+      alert('To install: tap your browser menu (⋮ or Share) and select "Add to Home Screen" or "Install App".');
     }
   });
 
-  // Initial render
-  setTemplate('url');
+  // Initial Render
+  if (window.location.hash === '#barcode-1d') {
+    selectTemplate('barcode');
+  } else {
+    renderCode();
+  }
 })();
