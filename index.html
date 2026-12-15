@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -43,7 +43,7 @@
             "name": "Are my uploaded images or camera feeds sent to a server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. All QR and barcode decoding happens locally inside your web browser using JavaScript. Your images and camera frames never leave your device."
+              "text": "No. All QR and barcode decoding happens locally inside your browser using JavaScript. Your images and camera frames never leave your device."
             }
           },
           {
@@ -144,7 +144,6 @@
               <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste</button>
             </div>
           </div>
-
           <div id="imagePreviewWrap" class="image-preview-wrap" hidden>
             <img id="previewImg" alt="Uploaded code preview">
             <button type="button" id="clearImageBtn" class="btn btn-secondary btn-sm">Scan Another Image</button>
@@ -192,8 +191,8 @@
         <div class="result-body">
           <pre id="resultText" class="result-text"></pre>
           <div id="wifiDetails" class="wifi-details" hidden></div>
+          <div id="smartActions" class="smart-actions"></div>
         </div>
-        <div id="smartActions" class="smart-actions"></div>
       </div>
     </section>
 
@@ -209,13 +208,11 @@
           <span>Save History</span>
         </label>
       </div>
-
       <div class="history-toolbar">
         <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
         <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
         <button type="button" id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear All</button>
       </div>
-
       <ul id="historyList" class="history-list"></ul>
     </aside>
 
@@ -226,14 +223,18 @@
         Scan WhatsApp chat, business, or group invite QR codes (such as <code>wa.me/</code>, <code>api.whatsapp.com/send</code>, or <code>whatsapp://</code> links) directly in the scanner above. When a WhatsApp link is detected, an <strong>Open in WhatsApp</strong> button appears alongside <strong>Copy Text</strong>.
       </p>
       <ul class="steps-list">
-        <li><strong>Contact &amp; Business Chats:</strong> Upload or paste a screenshot of a WhatsApp business or profile QR code to open the chat immediately.</li>
-        <li><strong>Group Invites &amp; Pre-Filled Messages:</strong> Decode invite links safely in your browser before launching WhatsApp.</li>
+        <li>
+          <strong>Contact &amp; Business Chats:</strong> Upload or paste a screenshot of a WhatsApp business or profile QR code to open the chat immediately.
+        </li>
+        <li>
+          <strong>Group Invites &amp; Pre-Filled Messages:</strong> Decode invite links safely in your browser before launching WhatsApp.
+        </li>
       </ul>
     </section>
 
     <!-- SEO Content Below the Fold -->
-    <section class="seo-section" aria-labelledby="how-to-heading">
-      <h2 id="how-to-heading">How to Scan a QR Code Online</h2>
+    <section class="seo-section" aria-labelledby="how-heading">
+      <h2 id="how-heading">How to Scan a QR Code Online</h2>
       <ol class="steps-list">
         <li>
           <strong>Upload, Drop, or Paste an Image:</strong> In the default <em>Scan Image</em> mode, select a file (PNG, JPG, WEBP, GIF, or BMP), drag it onto the drop zone, or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to decode a screenshot straight from your clipboard.
@@ -323,11 +324,11 @@
     </div>
   </footer>
 
-  <script src="app.js" defer></script>
+  <script src="./app.js" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
