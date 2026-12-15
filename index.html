@@ -2,37 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-  <title>Online QR &amp; Barcode Scanner — Fast, Private, Browser-Based</title>
-  <meta name="description" content="Scan QR codes, WhatsApp QR codes, Wi-Fi QRs, and barcodes instantly from images, screenshots, or your camera. 100% private in-browser decoding.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online QR &amp; Barcode Scanner — Scan Image, Screenshot &amp; Camera</title>
+  <meta name="description" content="Free online QR code and barcode scanner. Decode QR codes, Wi-Fi passwords, WhatsApp links, UPI QRs, and product barcodes from images, screenshots (Ctrl+V), or your camera. 100% private in-browser decoding.">
   <meta name="theme-color" content="#0f172a">
-  <link rel="canonical" href="https://example.com/">
+  <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 
-  <!-- Structured Data: WebApplication + FAQPage -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "QR & Barcode Scanner Online",
-        "url": "https://example.com/",
+        "name": "ScanFast — Online QR & Barcode Scanner",
+        "url": "https://pages.dev",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires HTML5 and JavaScript",
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "INR"
         },
         "featureList": [
-          "Scan QR codes, WhatsApp QRs, and 1D/2D barcodes from image files",
+          "Scan QR codes, WhatsApp QRs, UPI QRs, and 1D/2D barcodes from image files",
           "Global clipboard paste support (Ctrl+V / Cmd+V)",
-          "Live webcam and smartphone camera scanning with zoom and torch",
-          "Smart actions for URLs, WhatsApp links, UPI payments, Wi-Fi credentials, and product barcodes",
-          "100% client-side decoding with local scan history"
+          "Live webcam and smartphone camera scanning with zoom and flashlight",
+          "Dual-pass decoding engine for blurry or low-contrast codes",
+          "100% client-side decoding with local scan history and JSON/CSV export"
         ]
       },
       {
@@ -40,34 +39,34 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "How do I scan a QR code from a screenshot or image?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tap Choose Image to upload a screenshot from your gallery, drag and drop the file onto the scanner box, or press Ctrl+V (Cmd+V on Mac) to paste directly from your clipboard."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Are my uploaded images or camera feeds sent to a server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. All QR and barcode decoding happens locally inside your browser using JavaScript. Your images and camera frames never leave your device."
+              "text": "No. All QR and barcode decoding runs 100% locally inside your browser. Your images and camera frames never leave your device."
             }
           },
           {
             "@type": "Question",
-            "name": "How do I scan a QR code or WhatsApp QR from a screenshot?",
+            "name": "How do I scan a Wi-Fi QR code on a laptop or phone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Copy the screenshot to your clipboard and press Ctrl+V (or Cmd+V on Mac) anywhere on this page, or click the Paste button inside the Scan Image tab."
+              "text": "Upload or scan the Wi-Fi QR code image and the tool automatically reveals the network name (SSID), security type, and password in plain text with a one-tap copy button."
             }
           },
           {
             "@type": "Question",
-            "name": "Which barcode and QR formats are supported?",
+            "name": "Can this scanner read product barcodes and damaged QR codes?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The scanner supports QR Code, Micro QR, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, and ITF."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why won't my blurry or low-contrast QR code scan?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Our dual-pass engine automatically enhances grayscale contrast if the initial scan fails. For best results, ensure the entire quiet zone (white border) around the code is visible and well-lit."
+              "text": "Yes. It reads EAN-13, UPC-A, Code 128, Data Matrix, Aztec, and PDF417 barcodes, and uses a high-contrast fallback pass to decode blurry or low-contrast codes."
             }
           }
         ]
@@ -77,10 +76,9 @@
   </script>
 </head>
 <body>
-  <!-- Top Navigation Bar -->
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand" aria-label="QR Scanner Home">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1"/>
           <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -92,19 +90,18 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link active" aria-current="page">QR Scanner</a>
-        <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
-        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
-        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
-        <a href="#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
+        <a href="#scanner" class="nav-link" data-mode="image">Image Scanner</a>
+        <a href="#wifi-guide" class="nav-link">WiFi Scanner</a>
+        <a href="#barcode-guide" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
-        <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
 
       <div class="nav-actions">
         <button type="button" id="historyToggleBtn" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="historyDrawer">
           History (<span id="historyCount">0</span>)
         </button>
-        <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
+        <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install</button>
       </div>
     </div>
   </header>
@@ -112,12 +109,10 @@
   <main id="scanner" class="container main-content">
     <section class="hero-intro">
       <h1>Online QR &amp; Barcode Scanner</h1>
-      <p class="subtitle">Instant, private scanning from images, clipboard screenshots, or your camera.</p>
+      <p class="subtitle">Scan QR codes, Wi-Fi passes, UPI links, and barcodes from images or your camera — no app required.</p>
     </section>
 
-    <!-- Hero Scanner Card -->
     <section class="scanner-card" aria-label="QR and Barcode Scanner">
-      <!-- Mode Switcher Tabs -->
       <div class="tab-bar" role="tablist" aria-label="Scan Mode">
         <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true" aria-controls="panelImage">
           Scan Image
@@ -127,31 +122,37 @@
         </button>
       </div>
 
+      <!-- Hidden file input placed outside dropZone to prevent double-click permission blocks -->
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
       <!-- Scan Image Mode -->
       <div id="panelImage" class="tab-panel active" role="tabpanel" aria-labelledby="tabImage">
-        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or drop an image containing a QR code or barcode">
-          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or drop a QR code or barcode image">
           <div id="dropPrompt" class="drop-prompt">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="17 8 12 3 7 8"/>
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            <p class="drop-title">Drag &amp; drop an image here, or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd></p>
-            <p class="drop-hint">Supports PNG, JPG, WEBP, GIF, BMP</p>
+            <p class="drop-title">Drop your QR code image here</p>
+            <p class="drop-hint">Supports PNG, JPG, WEBP, GIF, BMP — or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to paste</p>
             <div class="drop-actions">
               <button type="button" id="chooseImageBtn" class="btn btn-primary">Choose Image</button>
               <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste</button>
             </div>
           </div>
+
           <div id="imagePreviewWrap" class="image-preview-wrap" hidden>
-            <img id="previewImg" alt="Uploaded code preview">
-            <button type="button" id="clearImageBtn" class="btn btn-secondary btn-sm">Scan Another Image</button>
+            <img id="previewImg" alt="Uploaded QR code or barcode preview">
+            <div class="preview-actions">
+              <button type="button" id="replaceImageBtn" class="btn btn-secondary btn-sm">Replace</button>
+              <button type="button" id="clearImageBtn" class="btn btn-danger btn-sm">Remove</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Camera Mode (Fixed-height container prevents CLS) -->
+      <!-- Camera Mode -->
       <div id="panelCamera" class="tab-panel" role="tabpanel" aria-labelledby="tabCamera" hidden>
         <div class="camera-viewport">
           <div id="cameraPlaceholder" class="camera-placeholder">
@@ -159,7 +160,7 @@
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
-            <p>Camera is off to save battery and load instantly.</p>
+            <p>Camera is off. Start it, then hold a QR code or barcode in view.</p>
             <button type="button" id="startCameraBtn" class="btn btn-primary">Start Camera</button>
           </div>
           <video id="cameraVideo" class="camera-video" playsinline muted hidden></video>
@@ -168,21 +169,21 @@
 
         <div id="cameraControls" class="camera-controls" hidden>
           <div class="zoom-control" id="zoomWrap" hidden>
-            <label for="zoomSlider">Zoom</label>
+            <label for="zoomSlider">Zoom: <span id="zoomValue">1.0×</span></label>
             <input type="range" id="zoomSlider" min="1" max="5" step="0.1" value="1">
           </div>
           <div class="camera-btn-group">
             <button type="button" id="torchBtn" class="btn btn-secondary btn-sm" hidden>Flashlight: Off</button>
             <button type="button" id="switchCameraBtn" class="btn btn-secondary btn-sm">Switch Camera</button>
-            <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">Stop</button>
+            <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">Stop Camera</button>
           </div>
         </div>
       </div>
 
-      <!-- Status / Feedback Banner -->
+      <!-- Status Banner -->
       <div id="scannerStatus" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-      <!-- Smart Result Panel -->
+      <!-- Smart Result & Safety Preview Panel -->
       <div id="resultPanel" class="result-panel" hidden>
         <div class="result-header">
           <span id="resultBadge" class="badge">QR_CODE</span>
@@ -191,104 +192,78 @@
         <div class="result-body">
           <pre id="resultText" class="result-text"></pre>
           <div id="wifiDetails" class="wifi-details" hidden></div>
+          <div id="safetyNotice" class="safety-notice" hidden></div>
           <div id="smartActions" class="smart-actions"></div>
         </div>
       </div>
+
+      <p class="card-footer-note">Decoded in your browser. Your images never leave this device.</p>
     </section>
 
-    <!-- Privacy-First Local History Drawer -->
+    <!-- Local History Drawer -->
     <aside id="historyDrawer" class="history-drawer" aria-label="Local Scan History" hidden>
-      <div class="history-header">
-        <div>
-          <h2>Scan History</h2>
-          <p class="privacy-note">Decoded in your browser. Your images never leave this device.</p>
-        </div>
-        <label class="toggle-label">
-          <input type="checkbox" id="historyEnabledToggle" checked>
-          <span>Save History</span>
-        </label>
-      </div>
-      <div class="history-toolbar">
-        <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
-        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
-        <button type="button" id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear All</button>
-      </div>
-      <ul id="historyList" class="history-list"></ul>
-    </aside>
-
-    <!-- WhatsApp QR Scanner Section -->
-    <section id="whatsapp-scanner" class="seo-section" aria-labelledby="whatsapp-heading">
-      <h2 id="whatsapp-heading">WhatsApp QR Code Scanner</h2>
-      <p>
-        Scan WhatsApp chat, business, or group invite QR codes (such as <code>wa.me/</code>, <code>api.whatsapp.com/send</code>, or <code>whatsapp://</code> links) directly in the scanner above. When a WhatsApp link is detected, an <strong>Open in WhatsApp</strong> button appears alongside <strong>Copy Text</strong>.
-      </p>
-      <ul class="steps-list">
-        <li>
-          <strong>Contact &amp; Business Chats:</strong> Upload or paste a screenshot of a WhatsApp business or profile QR code to open the chat immediately.
-        </li>
-        <li>
-          <strong>Group Invites &amp; Pre-Filled Messages:</strong> Decode invite links safely in your browser before launching WhatsApp.
-        </li>
-      </ul>
-    </section>
-
-    <!-- SEO Content Below the Fold -->
+```html
+    <!-- SEO Content & Guides Below the Fold -->
     <section class="seo-section" aria-labelledby="how-heading">
       <h2 id="how-heading">How to Scan a QR Code Online</h2>
-      <ol class="steps-list">
-        <li>
-          <strong>Upload, Drop, or Paste an Image:</strong> In the default <em>Scan Image</em> mode, select a file (PNG, JPG, WEBP, GIF, or BMP), drag it onto the drop zone, or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to decode a screenshot straight from your clipboard.
-        </li>
-        <li>
-          <strong>Or Use Your Live Camera:</strong> Switch to the <em>Camera</em> tab and click <em>Start Camera</em>. Adjust zoom or toggle the flashlight if scanning in low light.
-        </li>
-        <li>
-          <strong>Trigger Instant Smart Actions:</strong> Once decoded locally in your browser, open URLs or WhatsApp links safely, launch UPI payments, reveal and copy Wi-Fi passwords, or look up product barcodes.
-        </li>
-      </ol>
+      <div class="grid-2">
+        <div class="info-box">
+          <h3>Scan QR Code from Image or Screenshot</h3>
+          <p>Upload a QR code image or screenshot (PNG, JPG, WEBP, GIF, BMP) to decode its contents instantly. On desktop, press <kbd>Ctrl+V</kbd> or <kbd>Cmd+V</kbd> anywhere on the page to paste a screenshot without saving a file.</p>
+        </div>
+        <div class="info-box">
+          <h3>Webcam &amp; Phone Camera Scanner</h3>
+          <p>Switch to the <strong>Camera</strong> tab, tap <strong>Start Camera</strong>, and point your lens at any QR code or barcode. Supports zoom and flashlight controls on compatible devices.</p>
+        </div>
+      </div>
     </section>
 
-    <section class="seo-section" aria-labelledby="types-heading">
+    <section id="wifi-guide" class="seo-section" aria-labelledby="wifi-heading">
+      <h2 id="wifi-heading">Wi-Fi &amp; WhatsApp QR Code Scanner</h2>
+      <p>Upload or scan any Wi-Fi QR code to reveal the <strong>Network Name (SSID)</strong>, encryption type, and plain-text <strong>Password</strong> so you can connect a laptop or second device immediately. WhatsApp chat and group QR codes (<code>wa.me/</code>) also display a direct <strong>Open in WhatsApp</strong> button.</p>
+    </section>
+
+    <section id="barcode-guide" class="seo-section" aria-labelledby="types-heading">
       <h2 id="types-heading">Supported QR Code &amp; Barcode Types</h2>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
               <th>Code Type</th>
-              <th>Payload Prefix / Format</th>
+              <th>Format / Prefix</th>
               <th>Smart Action Available</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>WhatsApp QR</strong></td>
-              <td><code>wa.me/</code>, <code>api.whatsapp.com</code>, <code>whatsapp://</code></td>
-              <td>Opens chat or invite directly in WhatsApp</td>
-            </tr>
-            <tr>
               <td><strong>Website URL</strong></td>
               <td><code>https://</code> or <code>http://</code></td>
-              <td>Opens the verified link in a safe new tab</td>
+              <td>Previews destination domain and opens link safely</td>
             </tr>
             <tr>
-              <td><strong>UPI Payment QR</strong></td>
+              <td><strong>Wi-Fi Network</strong></td>
+              <td><code>WIFI:T:WPA;S:SSID;P:PASS;;</code></td>
+              <td>Reveals SSID &amp; encryption with one-tap password copy</td>
+            </tr>
+            <tr>
+              <td><strong>UPI Payment</strong></td>
               <td><code>upi://pay?pa=...</code></td>
               <td>Launches your installed UPI payment app directly</td>
             </tr>
             <tr>
-              <td><strong>Wi-Fi Network QR</strong></td>
-              <td><code>WIFI:T:WPA;S:SSID;P:PASS;;</code></td>
-              <td>Parses network name, encryption, and copies the password</td>
+              <td><strong>WhatsApp Link</strong></td>
+              <td><code>wa.me/</code>, <code>chat.whatsapp.com</code></td>
+              <td>Opens chat or group invite directly in WhatsApp</td>
             </tr>
             <tr>
-              <td><strong>Retail 1D Barcodes</strong></td>
+              <td><strong>Retail Barcodes</strong></td>
               <td>EAN-13, EAN-8, UPC-A, UPC-E</td>
-              <td>Searches product details and pricing online</td>
+              <td>Searches product details and prices online</td>
             </tr>
             <tr>
-              <td><strong>Logistics &amp; ID Codes</strong></td>
+              <td><strong>Industrial &amp; ID</strong></td>
               <td>Code 128, Code 39, Data Matrix, PDF417, Aztec</td>
-              <td>Displays raw payload with one-click text copy</td>
+              <td>Displays decoded data with instant text copy</td>
             </tr>
           </tbody>
         </table>
@@ -298,29 +273,34 @@
     <section class="seo-section" aria-labelledby="faq-heading">
       <h2 id="faq-heading">Frequently Asked Questions</h2>
       <div class="faq-list">
-        <details class="faq-item">
-          <summary>Are my uploaded images or camera feeds sent to a server?</summary>
-          <p>No. All decoding runs 100% locally inside your browser using WebAssembly and JavaScript. Your images and camera frames never leave your device.</p>
+        <details class="faq-item" open>
+          <summary>How do I scan a QR code on iPhone or Android from a screenshot?</summary>
+          <p>Open this page in Chrome or Safari, tap <strong>Choose Image</strong> inside the <em>Scan Image</em> tab, and select the screenshot from your Photos or Gallery. No app download is needed.</p>
         </details>
         <details class="faq-item">
-          <summary>How do I scan a QR code from a screenshot?</summary>
-          <p>Take a screenshot so it is copied to your clipboard, then press <kbd>Ctrl+V</kbd> (Windows/Linux) or <kbd>Cmd+V</kbd> (macOS) anywhere on this page, or click the <strong>Paste</strong> button.</p>
+          <summary>How do I scan a Wi-Fi QR code on a laptop?</summary>
+          <p>Take a photo or screenshot of the Wi-Fi QR code, upload or paste (<kbd>Ctrl+V</kbd>) it into the scanner above, and copy the revealed password to connect your laptop manually.</p>
         </details>
         <details class="faq-item">
-          <summary>Which barcode and QR formats are supported?</summary>
-          <p>We support QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Codabar, and ITF.</p>
+          <summary>Can this tool read blurry, colored, or damaged QR codes?</summary>
+          <p>Often, yes. If the first scan pass fails, our dual-pass decoder automatically converts the image to high-contrast grayscale and retries.</p>
         </details>
         <details class="faq-item">
-          <summary>Why won't my blurry or low-contrast QR code scan?</summary>
-          <p>If the first decode pass fails, our dual-pass engine automatically redraws the image onto an HTML5 Canvas with boosted grayscale contrast. Make sure the white margin (quiet zone) around the code is not cropped out.</p>
+          <summary>Is this QR scanner safe? Does it store my images?</summary>
+          <p>Yes, it is 100% private. All decoding runs locally inside your browser using JavaScript—your images and scan contents are never sent to any server.</p>
         </details>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>100% Client-Side QR &amp; Barcode Scanner &bull; Zero Server Uploads &bull; Built for Speed &amp; Privacy</p>
+    <div class="container footer-wrap">
+      <p>ScanFast — Free Online QR Code &amp; Barcode Scanner &amp; Generator</p>
+      <nav class="footer-links" aria-label="Footer Navigation">
+        <a href="index.html">QR Scanner</a>
+        <a href="qr-code-generator.html">QR Generator</a>
+        <a href="#faq-heading">FAQ</a>
+      </nav>
     </div>
   </footer>
 
