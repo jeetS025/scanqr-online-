@@ -78,6 +78,39 @@
     if (els.eccGroup) els.eccGroup.hidden = isBarcode;
     if (els.qrPreviewContainer) els.qrPreviewContainer.hidden = isBarcode;
     if (els.barcodeSvg) els.barcodeSvg.hidden = !isBarcode;
+  function selectTemplate(templateName) {
+    currentTemplate = templateName;
+
+    els.tabBtns.forEach((btn) => {
+      const isMatch = btn.dataset.template === templateName;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+    });
+
+    els.fieldPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.fields !== templateName;
+    });
+
+    const isBarcode = templateName === 'barcode';
+    if (els.eccGroup) els.eccGroup.hidden = isBarcode;
+    if (els.qrPreviewContainer) els.qrPreviewContainer.hidden = isBarcode;
+    if (els.barcodeSvg) els.barcodeSvg.hidden = !isBarcode;
+
+    // Sync top nav highlight between QR Generator and Barcode Generator
+    document.querySelectorAll('.main-nav .nav-link').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (href.includes('qr-code-generator.html')) {
+        const isBarcodeLink = href.includes('#barcode-1d');
+        const active = isBarcode ? isBarcodeLink : !isBarcodeLink;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+    });
+
+    renderCode();
+  }
+
 
     renderCode();
   }
