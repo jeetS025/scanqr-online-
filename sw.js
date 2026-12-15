@@ -1,20 +1,32 @@
-const CACHE_NAME = 'scanfast-static-v1';
+const CACHE_NAME = 'scanfast-static-v2';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/qr-code-generator.html',
-  '/wifi-scanner.html',
-  '/barcode-scanner.html',
-  '/image-qr-scanner.html',
-  '/style.css',
-  '/app.js',
-  '/generator.js',
-  '/manifest.json'
+  './',
+  './index.html',
+  './qr-code-generator.html',
+  './wifi-scanner.html',
+  './barcode-scanner.html',
+  './image-qr-scanner.html',
+  './style.css',
+  './generator.js',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(
+        STATIC_ASSETS.map(async (url) => {
+          try {
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (res.ok) {
+              await cache.put(url, res);
+            }
+          } catch (_) {
+            // Skip missing optional asset so one file cannot block SW install
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -51,7 +63,12 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match('/index.html'));
+        .catch(async () => {
+          if (event.request.mode === 'navigate') {
+            return (await caches.match('./index.html')) || Response.error();
+          }
+          return Response.error();
+        });
     })
   );
 });
