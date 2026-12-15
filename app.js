@@ -1,4 +1,4 @@
-(() => {
+(() => { 
   'use strict';
 
   const ZXING_UMD = 'https://unpkg.com';
