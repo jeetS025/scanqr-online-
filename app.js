@@ -625,6 +625,41 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
       alert('To install: tap your browser menu (⋮ or Share) and select "Add to Home Screen" or "Install App".');
     }
   });
+  // Dynamic Top Navigation Active Tab Highlighter
+  function syncActiveNavTab() {
+    const path = window.location.pathname.split('/').pop() || 'index.html';
+    const hash = window.location.hash;
+    const navLinks = document.querySelectorAll('.main-nav .nav-link');
+
+    navLinks.forEach((link) => {
+      link.classList.remove('active');
+      link.removeAttribute('aria-current');
+      const href = link.getAttribute('href') || '';
+
+      if (hash && href.endsWith(hash)) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+      } else if (!hash && (href === path || (path === 'index.html' && href === 'index.html'))) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+  }
+
+  document.querySelectorAll('.main-nav .nav-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.main-nav .nav-link').forEach((l) => {
+        l.classList.remove('active');
+        l.removeAttribute('aria-current');
+      });
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    });
+  });
+
+  window.addEventListener('hashchange', syncActiveNavTab);
+  syncActiveNavTab();
+
 
   renderHistory();
 })();
