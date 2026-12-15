@@ -1,4 +1,4 @@
-(() => {
+  (() => {
   'use strict';
 
   const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm';
@@ -13,6 +13,7 @@
   let currentDeviceIndex = 0;
   let torchOn = false;
   let deferredInstallPrompt = null;
+  let activeObjectUrl = null;
 
   // DOM Elements
   const els = {
@@ -88,13 +89,13 @@
    * ----------------------------------------------------------------------- */
   function switchTab(mode) {
     const isImage = mode === 'image';
-    els.tabImage.classList.toggle('active', isImage);
-    els.tabImage.setAttribute('aria-selected', String(isImage));
-    els.panelImage.hidden = !isImage;
+    els.tabImage?.classList.toggle('active', isImage);
+    els.tabImage?.setAttribute('aria-selected', String(isImage));
+    if (els.panelImage) els.panelImage.hidden = !isImage;
 
-    els.tabCamera.classList.toggle('active', !isImage);
-    els.tabCamera.setAttribute('aria-selected', String(!isImage));
-    els.panelCamera.hidden = isImage;
+    els.tabCamera?.classList.toggle('active', !isImage);
+    els.tabCamera?.setAttribute('aria-selected', String(!isImage));
+    if (els.panelCamera) els.panelCamera.hidden = isImage;
 
     if (isImage) {
       stopCamera();
@@ -108,20 +109,30 @@
   /* --------------------------------------------------------------------------
    * 3. Dual-Engine Image Decoder (Pass 1: Raw, Pass 2: High-Contrast Canvas)
    * ----------------------------------------------------------------------- */
+  function releaseActiveObjectUrl() {
+    if (activeObjectUrl) {
+      URL.revokeObjectURL(activeObjectUrl);
+      activeObjectUrl = null;
+    }
+  }
+
   async function decodeImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
       showStatus('Please provide a valid image file (PNG, JPG, WEBP, GIF, BMP).', true);
       return;
     }
 
-    if (els.panelImage.hidden) {
+    if (els.panelImage?.hidden) {
       switchTab('image');
     }
 
+    releaseActiveObjectUrl();
     const objectUrl = URL.createObjectURL(file);
-    els.previewImg.src = objectUrl;
-    els.dropPrompt.hidden = true;
-    els.imagePreviewWrap.hidden = false;
+    activeObjectUrl = objectUrl;
+
+    if (els.previewImg) els.previewImg.src = objectUrl;
+    if (els.dropPrompt) els.dropPrompt.hidden = true;
+    if (els.imagePreviewWrap) els.imagePreviewWrap.hidden = false;
 
     try {
       const { reader } = await getZXing();
@@ -146,12 +157,11 @@
       handleDecodeSuccess(retryResult, 'High-contrast pass');
     } catch (_) {
       showStatus('No QR code or barcode found. Ensure the code is clear and uncropped.', true);
-    } finally {
-      URL.revokeObjectURL(objectUrl);
     }
   }
 
   function waitForImageLoad(imgEl) {
+    if (!imgEl) return Promise.reject(new Error('Missing preview element'));
     if (imgEl.complete && imgEl.naturalWidth > 0) return Promise.resolve();
     return new Promise((resolve, reject) => {
       imgEl.onload = () => resolve();
@@ -176,16 +186,16 @@
     ctx.drawImage(imgEl, 0, 0, w, h);
 
     const imgData = ctx.getImageData(0, 0, w, h);
-    const data = imgData.data;
+    const d = imgData.data;
     const contrast = 1.75;
     const intercept = 128 * (1 - contrast);
 
-    for (let i = 0; i < data.length; i += 4) {
-      const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
       const adjusted = Math.min(255, Math.max(0, gray * contrast + intercept));
-      data[i] = adjusted;
-      data[i + 1] = adjusted;
-      data[i + 2] = adjusted;
+      d[i] = adjusted;
+      d[i + 1] = adjusted;
+      d[i + 2] = adjusted;
     }
 
     ctx.putImageData(imgData, 0, 0);
@@ -195,17 +205,17 @@
   // Drag-and-Drop & File Input
   els.chooseImageBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    els.fileInput.click();
+    els.fileInput?.click();
   });
 
   els.dropZone?.addEventListener('click', () => {
-    if (els.imagePreviewWrap.hidden) els.fileInput.click();
+    if (els.imagePreviewWrap?.hidden) els.fileInput?.click();
   });
 
   els.dropZone?.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && els.imagePreviewWrap.hidden) {
+    if ((e.key === 'Enter' || e.key === ' ') && els.imagePreviewWrap?.hidden) {
       e.preventDefault();
-      els.fileInput.click();
+      els.fileInput?.click();
     }
   });
 
@@ -236,10 +246,11 @@
 
   els.clearImageBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    els.fileInput.value = '';
-    els.previewImg.removeAttribute('src');
-    els.imagePreviewWrap.hidden = true;
-    els.dropPrompt.hidden = false;
+    if (els.fileInput) els.fileInput.value = '';
+    els.previewImg?.removeAttribute('src');
+    releaseActiveObjectUrl();
+    if (els.imagePreviewWrap) els.imagePreviewWrap.hidden = true;
+    if (els.dropPrompt) els.dropPrompt.hidden = false;
     hideStatus();
   });
 
@@ -304,12 +315,12 @@
       }
 
       const deviceId = preferredDeviceId || videoDevices[currentDeviceIndex]?.deviceId || undefined;
-      els.switchCameraBtn.hidden = videoDevices.length < 2;
+      if (els.switchCameraBtn) els.switchCameraBtn.hidden = videoDevices.length < 2;
 
-      els.cameraPlaceholder.hidden = true;
-      els.cameraVideo.hidden = false;
-      els.scanReticle.hidden = false;
-      els.cameraControls.hidden = false;
+      if (els.cameraPlaceholder) els.cameraPlaceholder.hidden = true;
+      if (els.cameraVideo) els.cameraVideo.hidden = false;
+      if (els.scanReticle) els.scanReticle.hidden = false;
+      if (els.cameraControls) els.cameraControls.hidden = false;
 
       cameraControls = await reader.decodeFromVideoDevice(
         deviceId,
@@ -334,13 +345,13 @@
   }
 
   function setupCameraTrackCapabilities() {
-    const stream = els.cameraVideo.srcObject;
-    const track = stream?.getVideoTracks?.()[0];
+    const stream = els.cameraVideo?.srcObject;
+    const track = stream?.getVideoTracks?.()?.[0];
     if (!track || typeof track.getCapabilities !== 'function') return;
 
     const caps = track.getCapabilities();
 
-    if (caps.zoom) {
+    if (caps.zoom && els.zoomWrap && els.zoomSlider) {
       els.zoomWrap.hidden = false;
       els.zoomSlider.min = caps.zoom.min ?? 1;
       els.zoomSlider.max = caps.zoom.max ?? 5;
@@ -349,11 +360,11 @@
       els.zoomSlider.oninput = () => {
         track.applyConstraints({ advanced: [{ zoom: Number(els.zoomSlider.value) }] }).catch(() => {});
       };
-    } else {
+    } else if (els.zoomWrap) {
       els.zoomWrap.hidden = true;
     }
 
-    if (caps.torch) {
+    if (caps.torch && els.torchBtn) {
       torchOn = false;
       els.torchBtn.hidden = false;
       els.torchBtn.textContent = 'Flashlight: Off';
@@ -366,7 +377,7 @@
           torchOn = !torchOn;
         }
       };
-    } else {
+    } else if (els.torchBtn) {
       els.torchBtn.hidden = true;
     }
   }
@@ -378,21 +389,21 @@
       } catch (_) {}
       cameraControls = null;
     }
-    const stream = els.cameraVideo.srcObject;
+    const stream = els.cameraVideo?.srcObject;
     if (stream) {
       stream.getTracks().forEach((t) => t.stop());
-      els.cameraVideo.srcObject = null;
+      if (els.cameraVideo) els.cameraVideo.srcObject = null;
     }
     if (resetUI) resetCameraUI();
   }
 
   function resetCameraUI() {
-    els.cameraVideo.hidden = true;
-    els.scanReticle.hidden = true;
-    els.cameraControls.hidden = true;
-    els.zoomWrap.hidden = true;
-    els.torchBtn.hidden = true;
-    els.cameraPlaceholder.hidden = false;
+    if (els.cameraVideo) els.cameraVideo.hidden = true;
+    if (els.scanReticle) els.scanReticle.hidden = true;
+    if (els.cameraControls) els.cameraControls.hidden = true;
+    if (els.zoomWrap) els.zoomWrap.hidden = true;
+    if (els.torchBtn) els.torchBtn.hidden = true;
+    if (els.cameraPlaceholder) els.cameraPlaceholder.hidden = false;
   }
 
   /* --------------------------------------------------------------------------
@@ -402,15 +413,17 @@
     const text = result.getText();
     const formatName = formatBarcodeName(result.getBarcodeFormat());
 
-    els.resultBadge.textContent = formatName;
-    els.resultPassInfo.textContent = passLabel;
-    els.resultText.textContent = text;
-    els.wifiDetails.hidden = true;
-    els.wifiDetails.textContent = '';
-    els.smartActions.innerHTML = '';
+    if (els.resultBadge) els.resultBadge.textContent = formatName;
+    if (els.resultPassInfo) els.resultPassInfo.textContent = passLabel;
+    if (els.resultText) els.resultText.textContent = text;
+    if (els.wifiDetails) {
+      els.wifiDetails.hidden = true;
+      els.wifiDetails.textContent = '';
+    }
+    if (els.smartActions) els.smartActions.innerHTML = '';
 
     buildSmartActions(text, formatName);
-    els.resultPanel.hidden = false;
+    if (els.resultPanel) els.resultPanel.hidden = false;
 
     saveToHistory({
       text,
@@ -446,11 +459,21 @@
     return /^(https?:\/\/((wa\.me\/)|(www\.|api\.|chat\.)?whatsapp\.com\/)|whatsapp:\/\/)/i.test(str);
   }
 
+  function isSafeExternalUrl(str) {
+    try {
+      const parsed = new URL(str);
+      return ['http:', 'https:', 'whatsapp:'].includes(parsed.protocol);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function buildSmartActions(text, formatName) {
+    if (!els.smartActions) return;
     const trimmed = text.trim();
 
     // 0. WhatsApp QR / Link Action
-    if (isWhatsAppUrl(trimmed)) {
+    if (isWhatsAppUrl(trimmed) && isSafeExternalUrl(trimmed)) {
       const waBtn = document.createElement('a');
       waBtn.href = trimmed;
       waBtn.target = '_blank';
@@ -458,7 +481,7 @@
       waBtn.className = 'btn btn-primary btn-sm';
       waBtn.textContent = 'Open in WhatsApp';
       els.smartActions.appendChild(waBtn);
-    } else if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    } else if (/^https?:\/\//i.test(trimmed) && isSafeExternalUrl(trimmed)) {
       // 1. General URL Action
       const linkBtn = document.createElement('a');
       linkBtn.href = trimmed;
@@ -487,8 +510,10 @@
         wifiBtn.className = 'btn btn-primary btn-sm';
         wifiBtn.textContent = 'Show & Copy Wi-Fi Password';
         wifiBtn.addEventListener('click', () => {
-          els.wifiDetails.hidden = false;
-          els.wifiDetails.textContent = `Network (SSID): ${wifi.ssid || 'N/A'} | Security: ${wifi.type || 'None'} | Password: ${wifi.password || '(No password)'}`;
+          if (els.wifiDetails) {
+            els.wifiDetails.hidden = false;
+            els.wifiDetails.textContent = `Network (SSID): ${wifi.ssid || 'N/A'} | Security: ${wifi.type || 'None'} | Password: ${wifi.password || '(No password)'}`;
+          }
           if (wifi.password) {
             copyText(wifi.password, wifiBtn, 'Password Copied!');
           }
@@ -613,6 +638,7 @@
   }
 
   els.historyToggleBtn?.addEventListener('click', () => {
+    if (!els.historyDrawer) return;
     const isHidden = els.historyDrawer.hidden;
     els.historyDrawer.hidden = !isHidden;
     els.historyToggleBtn.setAttribute('aria-expanded', String(isHidden));
@@ -635,13 +661,19 @@
     downloadFile(data, 'scan-history.json', 'application/json');
   });
 
+  function sanitizeCsvCell(val) {
+    const str = String(val ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  }
+
   els.exportCsvBtn?.addEventListener('click', () => {
     const rows = [['Timestamp', 'Format', 'Text']];
     getHistory().forEach((item) => {
       rows.push([
-        item.timestamp,
-        item.format,
-        `"${String(item.text).replace(/"/g, '""')}"`
+        sanitizeCsvCell(item.timestamp),
+        sanitizeCsvCell(item.format),
+        sanitizeCsvCell(item.text)
       ]);
     });
     const csv = rows.map((r) => r.join(',')).join('\n');
@@ -680,7 +712,5 @@
 
   // Initial History Render
   renderHistory();
-})();
-
-       
+})();l 
     
