@@ -1,12 +1,13 @@
-const CACHE_NAME = 'scanfast-static-v2';
+const CACHE_NAME = 'scanfast-static-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './qr-code-generator.html',
   './wifi-scanner.html',
   './barcode-scanner.html',
-  './image-qr-scanner.html',
+  './image-qrscanner.html',
   './style.css',
+  './app.js',
   './generator.js',
   './manifest.json'
 ];
@@ -44,31 +45,27 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First strategy: Always fetch latest updates when online, fallback to cache offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) return cachedResponse;
-
-      return fetch(event.request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            networkResponse.status === 200 &&
-            event.request.url.startsWith(self.location.origin)
-          ) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          if (event.request.mode === 'navigate') {
-            return (await caches.match('./index.html')) || Response.error();
-          }
-          return Response.error();
-        });
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(async () => {
+        const cachedResponse = await caches.match(event.request);
+        if (cachedResponse) return cachedResponse;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('./index.html')) || Response.error();
+        }
+        return Response.error();
+      })
   );
 });
