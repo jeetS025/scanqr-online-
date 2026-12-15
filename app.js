@@ -1,4 +1,4 @@
-  (() => {
+(() => {
   'use strict';
 
   const ZXING_UMD = 'https://unpkg.com';
@@ -24,6 +24,7 @@
     fileInput: document.getElementById('fileInput'),
     chooseImageBtn: document.getElementById('chooseImageBtn'),
     pasteImageBtn: document.getElementById('pasteImageBtn'),
+    replaceImageBtn: document.getElementById('replaceImageBtn'),
     dropPrompt: document.getElementById('dropPrompt'),
     imagePreviewWrap: document.getElementById('imagePreviewWrap'),
     previewImg: document.getElementById('previewImg'),
@@ -34,6 +35,7 @@
     torchBtn: document.getElementById('torchBtn'),
     zoomWrap: document.getElementById('zoomWrap'),
     zoomSlider: document.getElementById('zoomSlider'),
+    zoomValue: document.getElementById('zoomValue'),
     cameraPlaceholder: document.getElementById('cameraPlaceholder'),
     cameraVideo: document.getElementById('cameraVideo'),
     scanReticle: document.getElementById('scanReticle'),
@@ -44,6 +46,7 @@
     resultPassInfo: document.getElementById('resultPassInfo'),
     resultText: document.getElementById('resultText'),
     wifiDetails: document.getElementById('wifiDetails'),
+    safetyNotice: document.getElementById('safetyNotice'),
     smartActions: document.getElementById('smartActions'),
     historyToggleBtn: document.getElementById('historyToggleBtn'),
     historyDrawer: document.getElementById('historyDrawer'),
@@ -122,6 +125,10 @@
   els.tabImage?.addEventListener('click', () => switchTab('image'));
   els.tabCamera?.addEventListener('click', () => switchTab('camera'));
 
+  document.querySelectorAll('[data-mode="image"]').forEach((link) => {
+    link.addEventListener('click', () => switchTab('image'));
+  });
+
   function releaseActiveObjectUrl() {
     if (activeObjectUrl) {
       URL.revokeObjectURL(activeObjectUrl);
@@ -165,7 +172,7 @@
       hideStatus();
       handleDecodeSuccess(retryResult, 'High-contrast pass');
     } catch (_) {
-      showStatus('No QR code or barcode detected. Ensure the code is sharp and has a white border.', true);
+      showStatus('No QR code or barcode detected. Ensure the code is sharp and uncropped.', true);
     }
   }
 
@@ -205,14 +212,23 @@
     }
     ctx.putImageData(imgData, 0, 0);
     return canvas;
-  }
+  } 
 els.chooseImageBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    els.fileInput?.click();
+  });
+
+  els.replaceImageBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
     e.stopPropagation();
     els.fileInput?.click();
   });
 
   els.dropZone?.addEventListener('click', () => {
-    if (els.imagePreviewWrap?.hidden) els.fileInput?.click();
+    if (els.imagePreviewWrap?.hidden) {
+      els.fileInput?.click();
+    }
   });
 
   els.dropZone?.addEventListener('keydown', (e) => {
@@ -223,7 +239,9 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
   });
 
   els.fileInput?.addEventListener('change', (e) => {
-    if (e.target.files && e.target.files[0]) decodeImageFile(e.target.files[0]);
+    if (e.target.files && e.target.files[0]) {
+      decodeImageFile(e.target.files[0]);
+    }
   });
 
   ['dragenter', 'dragover'].forEach((evt) => {
@@ -246,6 +264,7 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
   });
 
   els.clearImageBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
     e.stopPropagation();
     if (els.fileInput) els.fileInput.value = '';
     els.previewImg?.removeAttribute('src');
@@ -256,10 +275,11 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
   });
 
   els.pasteImageBtn?.addEventListener('click', async (e) => {
+    e.preventDefault();
     e.stopPropagation();
     try {
-      if (!navigator.clipboard?.read) {
-        showStatus('Press Ctrl+V (or Cmd+V on Mac) anywhere on the page to paste an image.', true);
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        showStatus('On mobile, tap Choose Image to pick a screenshot, or press Ctrl+V / Cmd+V on a keyboard.');
         return;
       }
       const items = await navigator.clipboard.read();
@@ -271,9 +291,9 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
           return;
         }
       }
-      showStatus('No image found in your clipboard. Copy a screenshot first.', true);
+      showStatus('No image found in clipboard. Copy a screenshot first or tap Choose Image.');
     } catch (_) {
-      showStatus('Clipboard permission blocked—press Ctrl+V or Cmd+V directly on the page.', true);
+      showStatus('Browser blocked button paste. Press Ctrl+V / Cmd+V directly on the page, or tap Choose Image.');
     }
   });
 
@@ -350,8 +370,12 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
       els.zoomSlider.max = Math.min(caps.zoom.max ?? 5, 5);
       els.zoomSlider.step = caps.zoom.step ?? 0.1;
       els.zoomSlider.value = caps.zoom.min ?? 1;
+      if (els.zoomValue) els.zoomValue.textContent = `${Number(els.zoomSlider.value).toFixed(1)}×`;
+
       els.zoomSlider.oninput = () => {
-        track.applyConstraints({ advanced: [{ zoom: Number(els.zoomSlider.value) }] }).catch(() => {});
+        const val = Number(els.zoomSlider.value);
+        if (els.zoomValue) els.zoomValue.textContent = `${val.toFixed(1)}×`;
+        track.applyConstraints({ advanced: [{ zoom: val }] }).catch(() => {});
       };
     }
 
@@ -388,7 +412,7 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
     if (els.cameraControls) els.cameraControls.hidden = true;
     if (els.cameraPlaceholder) els.cameraPlaceholder.hidden = false;
   }
-function handleDecodeSuccess(result, passLabel) {
+ function handleDecodeSuccess(result, passLabel) {
     const text = result.getText();
     const format = result.getBarcodeFormat ? String(result.getBarcodeFormat()) : 'CODE';
 
@@ -402,16 +426,21 @@ function handleDecodeSuccess(result, passLabel) {
       els.wifiDetails.hidden = true;
       els.wifiDetails.innerHTML = '';
     }
+    if (els.safetyNotice) {
+      els.safetyNotice.hidden = true;
+      els.safetyNotice.innerHTML = '';
+    }
     if (els.smartActions) els.smartActions.innerHTML = '';
 
     let category = 'Text';
 
-    if (/^(https?:\/\/)?(wa\.me\/|api\.whatsapp\.com|whatsapp\.com)|^whatsapp:\/\//i.test(text)) {
+    if (/^(https?:\/\/)?(wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com)|^whatsapp:\/\//i.test(text)) {
       category = 'WhatsApp';
       const href = /^http|^whatsapp:/i.test(text) ? text : `https://${text}`;
       els.smartActions.appendChild(createActionLink('Open in WhatsApp', href));
     } else if (/^https?:\/\//i.test(text)) {
       category = 'Website URL';
+      inspectUrlSafety(text);
       els.smartActions.appendChild(createActionLink('Open Link', text));
     } else if (/^upi:\/\/pay/i.test(text)) {
       category = 'UPI Payment';
@@ -441,6 +470,23 @@ function handleDecodeSuccess(result, passLabel) {
     saveToHistory(text, category);
   }
 
+  function inspectUrlSafety(rawUrl) {
+    if (!els.safetyNotice) return;
+    try {
+      const parsed = new URL(rawUrl);
+      const shorteners = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'rb.gy'];
+      const isShort = shorteners.some((d) => parsed.hostname === d || parsed.hostname.endsWith('.' + d));
+      const isHttp = parsed.protocol === 'http:';
+
+      els.safetyNotice.hidden = false;
+      if (isShort || isHttp) {
+        els.safetyNotice.innerHTML = `<strong>Safety Check:</strong> Destination host is <code>${escapeHtml(parsed.hostname)}</code> (${isHttp ? 'unencrypted HTTP' : 'shortened link'}). Verify you trust this source before opening.`;
+      } else {
+        els.safetyNotice.innerHTML = `<strong>Verified HTTPS Domain:</strong> <code>${escapeHtml(parsed.hostname)}</code>`;
+      }
+    } catch (_) {}
+  }
+
   function createActionLink(label, url) {
     const a = document.createElement('a');
     a.href = url;
@@ -467,7 +513,8 @@ function handleDecodeSuccess(result, passLabel) {
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return str.replace(/[&<>"']/g, (m) => map[m]);
   }
 
   function loadHistory() {
@@ -495,6 +542,7 @@ function handleDecodeSuccess(result, passLabel) {
     els.historyList.innerHTML = '';
     if (!list.length) {
       const empty = document.createElement('li');
+      empty.className = 'history-item';
       empty.textContent = 'No scans recorded yet.';
       els.historyList.appendChild(empty);
       return;
@@ -502,17 +550,21 @@ function handleDecodeSuccess(result, passLabel) {
 
     list.forEach((item) => {
       const li = document.createElement('li');
-      const meta = document.createElement('div');
-      meta.style.fontSize = '0.78rem';
-      meta.style.opacity = '0.75';
-      meta.textContent = `${item.type} • ${new Date(item.timestamp).toLocaleString()}`;
+      li.className = 'history-item';
 
-      const body = document.createElement('div');
-      body.style.wordBreak = 'break-all';
-      body.style.marginTop = '4px';
-      body.textContent = item.text;
+      const metaWrap = document.createElement('div');
+      metaWrap.className = 'history-item-meta';
 
-      li.append(meta, body);
+      const timeEl = document.createElement('div');
+      timeEl.className = 'history-item-time';
+      timeEl.textContent = `${item.type} • ${new Date(item.timestamp).toLocaleString()}`;
+
+      const textEl = document.createElement('span');
+      textEl.className = 'history-item-text';
+      textEl.textContent = item.text;
+
+      metaWrap.append(timeEl, textEl);
+      li.append(metaWrap, createCopyButton('Copy', item.text));
       els.historyList.appendChild(li);
     });
   }
