@@ -9,7 +9,7 @@ const STATIC_ASSETS = [
   './style.css',
   './app.js',
   './generator.js',
-  './manifest.json'
+  './manifest.json' 
 ];
 
 self.addEventListener('install', (event) => {
