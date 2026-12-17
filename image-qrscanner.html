@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scan QR Code from Image or Screenshot — Online &amp; Private</title>
-  <meta name="description" content="Upload, drag-and-drop, or paste (Ctrl+V / Cmd+V) any image or screenshot to decode QR codes, UPI links, and Wi-Fi passes locally in your browser.">
+  <title>ScanFast — Scan QR Code from Image or Screenshot</title>
+  <meta name="description" content="ScanFast: Upload, drag-and-drop, or paste (Ctrl+V / Cmd+V) any image or screenshot to decode QR codes, UPI links, and Wi-Fi passes locally in your browser.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
@@ -65,13 +65,21 @@
         <a href="image-qrscanner.html" class="nav-link active" aria-current="page">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
-        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
-        <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
 
       <div class="nav-actions">
         <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
+      </div>
+    </div>
+
+    <!-- Active Page Indicator Bar -->
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Tool: <strong>Image &amp; Screenshot QR Scanner</strong></span>
+        <span class="active-mode-pill" id="activeModeIndicator">Mode: Upload / Paste</span>
       </div>
     </div>
   </header>
@@ -83,11 +91,18 @@
     </section>
 
     <section class="scanner-card" aria-label="QR Code Image and Screenshot Scanner">
+      <div id="tabFlashBanner" class="tab-flash-banner">Active Tool: Image &amp; Screenshot Scanner</div>
+
       <input type="file" id="fileInput" accept="image/*" hidden>
 
       <div class="tab-panel">
         <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop image or screenshot here">
           <div id="dropPrompt" class="drop-prompt">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
             <p class="drop-title">Drag &amp; drop a screenshot or image here, or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd></p>
             <p class="drop-hint">PNG, JPG, WEBP, GIF, BMP &bull; Processed locally in your browser</p>
             <div class="drop-actions">
@@ -97,7 +112,10 @@
           </div>
           <div id="imagePreviewWrap" class="image-preview-wrap" hidden>
             <img id="previewImg" alt="Uploaded or pasted screenshot preview">
-            <button type="button" id="clearImageBtn" class="btn btn-secondary btn-sm">Scan Another Screenshot</button>
+            <div class="preview-actions">
+              <label for="fileInput" class="btn btn-secondary btn-sm">Replace</label>
+              <button type="button" id="clearImageBtn" class="btn btn-danger btn-sm">Scan Another</button>
+            </div>
           </div>
         </div>
       </div>
@@ -109,9 +127,15 @@
           <span id="resultBadge" class="badge">QR_CODE</span>
           <span id="resultPassInfo" class="pass-info"></span>
         </div>
-        <pre id="resultText" class="result-text"></pre>
-        <div id="resultActions" class="smart-actions"></div>
+        <div class="result-body">
+          <pre id="resultText" class="result-text"></pre>
+          <div id="wifiDetails" class="wifi-details" hidden></div>
+          <div id="safetyNotice" class="safety-notice" hidden></div>
+          <div id="resultActions" class="smart-actions"></div>
+        </div>
       </div>
+
+      <p class="card-footer-note">Decoded in your browser. Your screenshots never leave this device.</p>
     </section>
 
     <section class="seo-section" aria-labelledby="img-faq-heading">
@@ -122,6 +146,10 @@
           <p>Tap <strong>Choose Image</strong> to pick a saved screenshot from your Photos/Gallery, or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> on desktop to paste straight from your clipboard.</p>
         </details>
         <details class="faq-item">
+          <summary>Can it decode blurry or low-contrast screenshots?</summary>
+          <p>Yes. If the standard pass cannot read the QR code, ScanFast automatically converts the screenshot to high-contrast grayscale and retries.</p>
+        </details>
+        <details class="faq-item">
           <summary>Are my images uploaded to a server?</summary>
           <p>No. Decoding runs 100% locally inside your browser—your screenshots never leave your device.</p>
         </details>
@@ -129,7 +157,7 @@
     </section>
   </main>
 
-   <footer class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-wrap">
       <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
       <nav class="footer-links" aria-label="Footer Navigation">
@@ -140,6 +168,7 @@
       </nav>
     </div>
   </footer>
+
   <script>
     (() => {
       'use strict';
@@ -162,6 +191,8 @@
         resultBadge: document.getElementById('resultBadge'),
         resultPassInfo: document.getElementById('resultPassInfo'),
         resultText: document.getElementById('resultText'),
+        wifiDetails: document.getElementById('wifiDetails'),
+        safetyNotice: document.getElementById('safetyNotice'),
         resultActions: document.getElementById('resultActions'),
         installAppBtn: document.getElementById('installAppBtn')
       };
@@ -170,6 +201,11 @@
         els.scannerStatus.textContent = msg;
         els.scannerStatus.classList.toggle('error', isError);
         els.scannerStatus.hidden = false;
+      }
+
+      function escapeHtml(str) {
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return str.replace(/[&<>"']/g, (m) => map[m]);
       }
 
       function getReader() {
@@ -196,50 +232,71 @@
         return zxingPromise;
       }
 
+      function createActionLink(label, href) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer nofollow';
+        a.className = 'btn btn-primary btn-sm';
+        a.textContent = label;
+        return a;
+      }
+
+      function createCopyBtn(label, value) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-secondary btn-sm';
+        btn.textContent = label;
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(value);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = label; }, 1400);
+        });
+        return btn;
+      }
+
       function renderActions(text) {
         els.resultActions.innerHTML = '';
+        els.wifiDetails.hidden = true;
+        els.safetyNotice.hidden = true;
         const trimmed = text.trim();
+        let category = 'QR_CODE';
 
-        if (/^(https?:\/\/((wa\.me\/)|(www\.|api\.|chat\.)?whatsapp\.com\/)|whatsapp:\/\/)/i.test(trimmed)) {
-          const waBtn = document.createElement('a');
-          waBtn.href = trimmed;
-          waBtn.target = '_blank';
-          waBtn.rel = 'noopener noreferrer nofollow';
-          waBtn.className = 'btn btn-primary btn-sm';
-          waBtn.textContent = 'Open in WhatsApp';
-          els.resultActions.appendChild(waBtn);
+        if (/^(https?:\/\/)?(wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com)|^whatsapp:\/\//i.test(trimmed)) {
+          category = 'WhatsApp QR';
+          const href = /^http|^whatsapp:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+          els.resultActions.appendChild(createActionLink('Open in WhatsApp', href));
         } else if (/^upi:\/\/pay/i.test(trimmed)) {
-          const upiBtn = document.createElement('a');
-          upiBtn.href = trimmed;
-          upiBtn.className = 'btn btn-primary btn-sm';
-          upiBtn.textContent = 'Pay via UPI App';
-          els.resultActions.appendChild(upiBtn);
+          category = 'UPI Payment';
+          els.resultActions.appendChild(createActionLink('Pay via UPI App', trimmed));
+        } else if (/^WIFI:/i.test(trimmed)) {
+          category = 'Wi-Fi QR';
+          const ssid = (trimmed.match(/S:([^;]*)/) || [])[1] || 'Unknown';
+          const pass = (trimmed.match(/P:([^;]*)/) || [])[1] || '';
+          const sec = (trimmed.match(/T:([^;]*)/) || [])[1] || 'None';
+          els.wifiDetails.hidden = false;
+          els.wifiDetails.innerHTML = `<strong>Network:</strong> ${escapeHtml(ssid)} &bull; <strong>Security:</strong> ${escapeHtml(sec)}<br><strong>Password:</strong> <code>${escapeHtml(pass || '(None)')}</code>`;
+          if (pass) els.resultActions.appendChild(createCopyBtn('Copy Password', pass));
         } else if (/^https?:\/\/\S+$/i.test(trimmed)) {
-          const openBtn = document.createElement('a');
-          openBtn.href = trimmed;
-          openBtn.target = '_blank';
-          openBtn.rel = 'noopener noreferrer nofollow';
-          openBtn.className = 'btn btn-primary btn-sm';
-          openBtn.textContent = 'Open Link';
-          els.resultActions.appendChild(openBtn);
+          category = 'Website URL';
+          try {
+            const host = new URL(trimmed).hostname;
+            els.safetyNotice.hidden = false;
+            els.safetyNotice.innerHTML = `<strong>Destination Host:</strong> <code>${escapeHtml(host)}</code>`;
+          } catch (_) {}
+          els.resultActions.appendChild(createActionLink('Open Link', trimmed));
+        } else if (/^\d{8,14}$/.test(trimmed)) {
+          category = 'Barcode';
+          els.resultActions.appendChild(createActionLink('Search Product', `https://google.com{encodeURIComponent(trimmed)}`));
         }
 
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'btn btn-secondary btn-sm';
-        copyBtn.textContent = 'Copy Text';
-        copyBtn.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(trimmed);
-          copyBtn.textContent = 'Copied!';
-          setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 1400);
-        });
-        els.resultActions.appendChild(copyBtn);
+        els.resultBadge.textContent = category;
+        els.resultActions.appendChild(createCopyBtn('Copy Text', trimmed));
       }
 
       function onDecoded(res, passLabel) {
         const text = res.getText();
         els.scannerStatus.hidden = true;
-        els.resultBadge.textContent = 'QR_CODE';
         els.resultPassInfo.textContent = passLabel;
         els.resultText.textContent = text;
         renderActions(text);
