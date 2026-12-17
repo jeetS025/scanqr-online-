@@ -1,4 +1,4 @@
-(() => { 
+(() => {
   'use strict';
 
   const ZXING_UMD = 'https://unpkg.com';
@@ -14,12 +14,15 @@
   let torchOn = false;
   let deferredInstallPrompt = null;
   let activeObjectUrl = null;
+  let flashBannerTimer = null;
 
   const els = {
     tabImage: document.getElementById('tabImage'),
     tabCamera: document.getElementById('tabCamera'),
     panelImage: document.getElementById('panelImage'),
     panelCamera: document.getElementById('panelCamera'),
+    tabFlashBanner: document.getElementById('tabFlashBanner'),
+    activeModeIndicator: document.getElementById('activeModeIndicator'),
     dropZone: document.getElementById('dropZone'),
     fileInput: document.getElementById('fileInput'),
     chooseImageBtn: document.getElementById('chooseImageBtn'),
@@ -108,8 +111,38 @@
     } catch (_) {}
   }
 
-  function switchTab(mode) {
+  function triggerTabFlash(tabBtn, label) {
+    if (tabBtn) {
+      tabBtn.classList.remove('tab-flash');
+      void tabBtn.offsetWidth;
+      tabBtn.classList.add('tab-flash');
+    }
+
+    if (els.activeModeIndicator) {
+      els.activeModeIndicator.textContent = `Mode: ${label}`;
+      els.activeModeIndicator.classList.remove('flash');
+      void els.activeModeIndicator.offsetWidth;
+      els.activeModeIndicator.classList.add('flash');
+    }
+
+    if (els.tabFlashBanner) {
+      clearTimeout(flashBannerTimer);
+      els.tabFlashBanner.textContent = `Active Tab: ${label}`;
+      els.tabFlashBanner.hidden = false;
+      els.tabFlashBanner.style.animation = 'none';
+      void els.tabFlashBanner.offsetWidth;
+      els.tabFlashBanner.style.animation = '';
+      flashBannerTimer = setTimeout(() => {
+        if (els.tabFlashBanner) els.tabFlashBanner.hidden = true;
+      }, 1600);
+    }
+  }
+
+  function switchTab(mode, shouldFlash = true) {
     const isImage = mode === 'image';
+    const activeBtn = isImage ? els.tabImage : els.tabCamera;
+    const label = activeBtn?.dataset.tabLabel || (isImage ? 'Scan Image' : 'Live Camera');
+
     els.tabImage?.classList.toggle('active', isImage);
     els.tabImage?.setAttribute('aria-selected', String(isImage));
     if (els.panelImage) els.panelImage.hidden = !isImage;
@@ -118,15 +151,19 @@
     els.tabCamera?.setAttribute('aria-selected', String(!isImage));
     if (els.panelCamera) els.panelCamera.hidden = isImage;
 
+    if (shouldFlash) {
+      triggerTabFlash(activeBtn, label);
+    }
+
     if (isImage) stopCamera();
     hideStatus();
   }
 
-  els.tabImage?.addEventListener('click', () => switchTab('image'));
-  els.tabCamera?.addEventListener('click', () => switchTab('camera'));
+  els.tabImage?.addEventListener('click', () => switchTab('image', true));
+  els.tabCamera?.addEventListener('click', () => switchTab('camera', true));
 
   document.querySelectorAll('[data-mode="image"]').forEach((link) => {
-    link.addEventListener('click', () => switchTab('image'));
+    link.addEventListener('click', () => switchTab('image', true));
   });
 
   function releaseActiveObjectUrl() {
@@ -135,14 +172,13 @@
       activeObjectUrl = null;
     }
   }
-
   async function decodeImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
       showStatus('Please choose a valid image file (PNG, JPG, WEBP, GIF, BMP).', true);
       return;
     }
 
-    if (els.panelImage?.hidden) switchTab('image');
+    if (els.panelImage?.hidden) switchTab('image', false);
 
     releaseActiveObjectUrl();
     activeObjectUrl = URL.createObjectURL(file);
@@ -212,8 +248,9 @@
     }
     ctx.putImageData(imgData, 0, 0);
     return canvas;
-  } 
-els.chooseImageBtn?.addEventListener('click', (e) => {
+  }
+
+  els.chooseImageBtn?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     els.fileInput?.click();
@@ -412,7 +449,7 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
     if (els.cameraControls) els.cameraControls.hidden = true;
     if (els.cameraPlaceholder) els.cameraPlaceholder.hidden = false;
   }
- function handleDecodeSuccess(result, passLabel) {
+  function handleDecodeSuccess(result, passLabel) {
     const text = result.getText();
     const format = result.getBarcodeFormat ? String(result.getBarcodeFormat()) : 'CODE';
 
@@ -625,6 +662,7 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
       alert('To install: tap your browser menu (⋮ or Share) and select "Add to Home Screen" or "Install App".');
     }
   });
+
   // Dynamic Top Navigation Active Tab Highlighter
   function syncActiveNavTab() {
     const path = window.location.pathname.split('/').pop() || 'index.html';
@@ -659,7 +697,5 @@ els.chooseImageBtn?.addEventListener('click', (e) => {
 
   window.addEventListener('hashchange', syncActiveNavTab);
   syncActiveNavTab();
-
-
   renderHistory();
 })();
