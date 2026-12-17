@@ -1,5 +1,5 @@
 (() => {
-  'use strict';
+  'use strict'; 
 
   const ZXING_UMD = 'https://unpkg.com';
   const HISTORY_KEY = 'scanfast_history_v1';
