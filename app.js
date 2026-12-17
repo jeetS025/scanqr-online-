@@ -1,7 +1,7 @@
 (() => {
   'use strict'; 
 
-  const ZXING_UMD = 'https://unpkg.com';
+  const ZXING_UMD = 'https://' + 'https://unpkg.com';
   const HISTORY_KEY = 'scanfast_history_v1';
   const HISTORY_ENABLED_KEY = 'scanfast_history_enabled_v1';
   const MAX_HISTORY = 100;
