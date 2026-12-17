@@ -1,11 +1,11 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online QR &amp; Barcode Scanner — Scan Image, Screenshot &amp; Camera</title>
-<meta name="google-site-verification" content="fe6T6NGvULI5DvVZMAQ5GrgawgAo_OWYJhp3SqwrQl0" />
-  <meta name="description" content="Free online QR code and barcode scanner. Decode QR codes, Wi-Fi passwords, WhatsApp links, UPI QRs, and product barcodes from images, screenshots (Ctrl+V), or your camera. 100% private in-browser decoding.">
+  <title>ScanFast — Free Online QR &amp; Barcode Scanner</title>
+  <meta name="google-site-verification" content="fe6T6NGvULI5DvVZMAQ5GrgawgAo_OWYJhp3SqwrQl0" />
+  <meta name="description" content="ScanFast: Free online QR code and barcode scanner. Decode QR codes, Wi-Fi passwords, WhatsApp links, UPI QRs, and product barcodes from images, screenshots (Ctrl+V), or your camera. 100% private in-browser decoding.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
@@ -91,9 +91,9 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link active" aria-current="page">QR Scanner</a>
-        <a href="#scanner" class="nav-link" data-mode="image">Image Scanner</a>
-        <a href="#wifi-guide" class="nav-link">WiFi Scanner</a>
-        <a href="#barcode-guide" class="nav-link">Barcode Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
+        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
+        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
         <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
@@ -105,23 +105,34 @@
         <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install</button>
       </div>
     </div>
-  </header>
 
+    <!-- Active Page Indicator Bar -->
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Tool: <strong>QR &amp; Barcode Scanner</strong></span>
+        <span class="active-mode-pill" id="activeModeIndicator">Mode: Scan Image</span>
+      </div>
+    </div>
+  </header>
   <main id="scanner" class="container main-content">
     <section class="hero-intro">
-      <h1>Online QR &amp; Barcode Scanner</h1>
+      <h1>ScanFast QR &amp; Barcode Scanner</h1>
       <p class="subtitle">Scan QR codes, Wi-Fi passes, UPI links, and barcodes from images or your camera — no app required.</p>
     </section>
 
     <section class="scanner-card" aria-label="QR and Barcode Scanner">
       <div class="tab-bar" role="tablist" aria-label="Scan Mode">
-        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true" aria-controls="panelImage">
+        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true" aria-controls="panelImage" data-tab-label="Scan Image">
           Scan Image
         </button>
-        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false" aria-controls="panelCamera">
+        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false" aria-controls="panelCamera" data-tab-label="Live Camera">
           Camera
         </button>
       </div>
+
+      <!-- Tab Switch Flash Indicator -->
+      <div id="tabFlashBanner" class="tab-flash-banner" aria-live="polite" hidden></div>
 
       <!-- Hidden file input placed outside dropZone to prevent double-click permission blocks -->
       <input type="file" id="fileInput" accept="image/*" hidden>
@@ -203,7 +214,23 @@
 
     <!-- Local History Drawer -->
     <aside id="historyDrawer" class="history-drawer" aria-label="Local Scan History" hidden>
-```html
+      <div class="history-header">
+        <div>
+          <h2>Scan History</h2>
+          <p class="privacy-note">Stored locally in your browser. Nothing is uploaded.</p>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" id="historyEnabledToggle" checked>
+          <span>Save History</span>
+        </label>
+      </div>
+      <div class="history-toolbar">
+        <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
+        <button type="button" id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear All</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </aside>
     <!-- SEO Content & Guides Below the Fold -->
     <section class="seo-section" aria-labelledby="how-heading">
       <h2 id="how-heading">How to Scan a QR Code Online</h2>
@@ -294,7 +321,7 @@
     </section>
   </main>
 
-   <footer class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-wrap">
       <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
       <nav class="footer-links" aria-label="Footer Navigation">
@@ -305,6 +332,7 @@
       </nav>
     </div>
   </footer>
+
   <script src="./app.js" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
