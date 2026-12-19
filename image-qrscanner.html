@@ -74,7 +74,6 @@
       </div>
     </div>
 
-    <!-- Active Page Indicator Bar -->
     <div class="active-page-bar">
       <div class="container active-page-inner">
         <span class="active-dot" aria-hidden="true"></span>
@@ -83,7 +82,6 @@
       </div>
     </div>
   </header>
-
   <main class="container main-content">
     <section class="hero-intro">
       <h1>Scan QR Code from Image or Screenshot</h1>
@@ -168,11 +166,10 @@
       </nav>
     </div>
   </footer>
-
   <script>
     (() => {
       'use strict';
-      const ZXING_UMD = 'https://' + 'https://unpkg.com';
+      const ZXING_UMD = ['https:', '', 'unpkg.com', '@zxing', 'library@0.21.3', 'umd', 'index.min.js'].join('/');
       let zxingPromise = null;
       let reader = null;
       let deferredInstallPrompt = null;
@@ -194,6 +191,7 @@
         wifiDetails: document.getElementById('wifiDetails'),
         safetyNotice: document.getElementById('safetyNotice'),
         resultActions: document.getElementById('resultActions'),
+        activeModeIndicator: document.getElementById('activeModeIndicator'),
         installAppBtn: document.getElementById('installAppBtn')
       };
 
@@ -206,6 +204,14 @@
       function escapeHtml(str) {
         const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
         return str.replace(/[&<>"']/g, (m) => map[m]);
+      }
+
+      function flashModePill(text) {
+        if (!els.activeModeIndicator) return;
+        els.activeModeIndicator.textContent = text;
+        els.activeModeIndicator.classList.remove('flash');
+        void els.activeModeIndicator.offsetWidth;
+        els.activeModeIndicator.classList.add('flash');
       }
 
       function getReader() {
@@ -268,6 +274,14 @@
           els.resultActions.appendChild(createActionLink('Open in WhatsApp', href));
         } else if (/^upi:\/\/pay/i.test(trimmed)) {
           category = 'UPI Payment';
+          try {
+            const upi = new URL(trimmed);
+            const pa = upi.searchParams.get('pa') || 'Unknown VPA';
+            const pn = upi.searchParams.get('pn') || '';
+            const am = upi.searchParams.get('am') || '';
+            els.wifiDetails.hidden = false;
+            els.wifiDetails.innerHTML = `<strong>UPI ID:</strong> <code>${escapeHtml(pa)}</code>${pn ? ` &bull; <strong>Payee:</strong> ${escapeHtml(pn)}` : ''}${am ? `<br><strong>Amount:</strong> ₹${escapeHtml(am)}` : ''}`;
+          } catch (_) {}
           els.resultActions.appendChild(createActionLink('Pay via UPI App', trimmed));
         } else if (/^WIFI:/i.test(trimmed)) {
           category = 'Wi-Fi QR';
@@ -277,6 +291,22 @@
           els.wifiDetails.hidden = false;
           els.wifiDetails.innerHTML = `<strong>Network:</strong> ${escapeHtml(ssid)} &bull; <strong>Security:</strong> ${escapeHtml(sec)}<br><strong>Password:</strong> <code>${escapeHtml(pass || '(None)')}</code>`;
           if (pass) els.resultActions.appendChild(createCopyBtn('Copy Password', pass));
+        } else if (/^BEGIN:VCARD/i.test(trimmed)) {
+          category = 'Contact Card';
+          const fn = (trimmed.match(/FN:([^\r\n]*)/i) || [])[1] || 'Contact';
+          const vcfBtn = document.createElement('button');
+          vcfBtn.type = 'button';
+          vcfBtn.className = 'btn btn-primary btn-sm';
+          vcfBtn.textContent = `Save Contact (${fn})`;
+          vcfBtn.addEventListener('click', () => {
+            const blob = new Blob([trimmed], { type: 'text/vcard' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${fn.replace(/\s+/g, '_')}.vcf`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          });
+          els.resultActions.appendChild(vcfBtn);
         } else if (/^https?:\/\/\S+$/i.test(trimmed)) {
           category = 'Website URL';
           try {
@@ -287,7 +317,8 @@
           els.resultActions.appendChild(createActionLink('Open Link', trimmed));
         } else if (/^\d{8,14}$/.test(trimmed)) {
           category = 'Barcode';
-          els.resultActions.appendChild(createActionLink('Search Product', `https://google.com{encodeURIComponent(trimmed)}`));
+          const searchUrl = ['https:', '', 'google.com', 'search?q='].join('/') + encodeURIComponent(trimmed);
+          els.resultActions.appendChild(createActionLink('Search Product', searchUrl));
         }
 
         els.resultBadge.textContent = category;
@@ -322,8 +353,9 @@
         return canvas;
       }
 
-      async function scanImage(file) {
+      async function scanImage(file, sourceLabel = 'Image Loaded') {
         if (!file || !file.type.startsWith('image/')) return;
+        flashModePill(`Mode: ${sourceLabel}`);
         const url = URL.createObjectURL(file);
         els.previewImg.src = url;
         els.dropPrompt.hidden = true;
@@ -354,19 +386,20 @@
 
       els.chooseImageBtn.addEventListener('click', (e) => { e.stopPropagation(); });
       els.dropZone.addEventListener('click', () => { if (els.imagePreviewWrap.hidden) els.fileInput.click(); });
-      els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) scanImage(e.target.files[0]); });
+      els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) scanImage(e.target.files[0], 'File Uploaded'); });
       els.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropZone.classList.add('drag-over'); });
       els.dropZone.addEventListener('dragleave', () => els.dropZone.classList.remove('drag-over'));
       els.dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         els.dropZone.classList.remove('drag-over');
-        if (e.dataTransfer?.files?.[0]) scanImage(e.dataTransfer.files[0]);
+        if (e.dataTransfer?.files?.[0]) scanImage(e.dataTransfer.files[0], 'Dropped Image');
       });
       els.clearImageBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         els.fileInput.value = '';
         els.imagePreviewWrap.hidden = true;
         els.dropPrompt.hidden = false;
+        flashModePill('Mode: Upload / Paste');
       });
 
       els.pasteImageBtn.addEventListener('click', async (e) => {
@@ -379,7 +412,7 @@
           const items = await navigator.clipboard.read();
           for (const item of items) {
             const mime = item.types.find((t) => t.startsWith('image/'));
-            if (mime) { scanImage(await item.getType(mime)); return; }
+            if (mime) { scanImage(await item.getType(mime), 'Pasted Screenshot'); return; }
           }
           showStatus('No image found in clipboard.', true);
         } catch (_) {
@@ -392,7 +425,7 @@
           if (item.type.startsWith('image/')) {
             e.preventDefault();
             const f = item.getAsFile();
-            if (f) scanImage(f);
+            if (f) scanImage(f, 'Pasted Screenshot');
             return;
           }
         }
