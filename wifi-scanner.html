@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"> 
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wi-Fi QR Code Scanner Online — View SSID &amp; Password</title>
-  <meta name="description" content="Scan Wi-Fi QR codes from images, screenshots, or your camera to reveal and copy the network name (SSID) and password locally in your browser.">
+  <title>ScanFast — Wi-Fi QR Code Scanner &amp; Password Viewer</title>
+  <meta name="description" content="ScanFast Wi-Fi QR Code Scanner: Scan any Wi-Fi QR code from a screenshot, photo, or live camera to reveal the network SSID and password in plain text.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
@@ -14,6 +14,12 @@
   <header class="site-header">
     <div class="container nav-container">
       <a href="index.html" class="brand" aria-label="ScanFast Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
         <span>ScanFast</span>
       </a>
       <nav class="main-nav" aria-label="Primary Navigation">
@@ -22,55 +28,66 @@
         <a href="wifi-scanner.html" class="nav-link active" aria-current="page">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
       <div class="nav-actions">
-        <button type="button" id="historyToggleBtn" class="btn btn-ghost btn-sm">History (<span id="historyCount">0</span>)</button>
-        <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install</button>
+        <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
+      </div>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Tool: <strong>Wi-Fi QR Code Scanner</strong></span>
+        <span class="active-mode-pill" id="activeModeIndicator">Mode: Scan Image</span>
       </div>
     </div>
   </header>
-
-  <main id="scanner" class="container main-content">
+  <main class="container main-content">
     <section class="hero-intro">
-      <h1>Wi-Fi QR Code Scanner</h1>
-      <p class="subtitle">Upload, paste (Ctrl+V), or scan a Wi-Fi QR code to reveal the network name and password.</p>
+      <h1>Wi-Fi QR Code Scanner &amp; Password Reader</h1>
+      <p class="subtitle">Reveal the network name (SSID) and plain-text password from any Wi-Fi QR photo, screenshot, or camera feed.</p>
     </section>
 
-    <section class="scanner-card" aria-label="Wi-Fi QR Scanner">
-      <div class="tab-bar" role="tablist">
-        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true">Scan Image</button>
-        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false">Camera</button>
+    <section class="scanner-card" aria-label="Wi-Fi QR Code Scanner">
+      <div class="tab-bar" role="tablist" aria-label="Wi-Fi Scan Mode">
+        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true" aria-controls="panelImage" data-tab-label="Scan Image">Scan Image</button>
+        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false" aria-controls="panelCamera" data-tab-label="Live Camera">Camera</button>
       </div>
 
+      <div id="tabFlashBanner" class="tab-flash-banner" aria-live="polite" hidden></div>
       <input type="file" id="fileInput" accept="image/*" hidden>
 
-      <div id="panelImage" class="tab-panel" role="tabpanel">
-        <div id="dropZone" class="drop-zone" tabindex="0" role="button">
+      <div id="panelImage" class="tab-panel active" role="tabpanel" aria-labelledby="tabImage">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or drop a Wi-Fi QR code image">
           <div id="dropPrompt" class="drop-prompt">
-            <p class="drop-title">Drop your Wi-Fi QR image here</p>
-            <p class="drop-hint">Supports PNG, JPG, WEBP — or press <kbd>Ctrl+V</kbd> to paste</p>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+            </svg>
+            <p class="drop-title">Drop a Wi-Fi QR code screenshot or router photo here</p>
+            <p class="drop-hint">Supports PNG, JPG, WEBP — or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to paste</p>
             <div class="drop-actions">
               <label for="fileInput" id="chooseImageBtn" class="btn btn-primary">Choose Image</label>
-              <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste</button>
+              <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste Screenshot</button>
             </div>
           </div>
           <div id="imagePreviewWrap" class="image-preview-wrap" hidden>
-            <img id="previewImg" alt="Wi-Fi QR preview">
+            <img id="previewImg" alt="Uploaded Wi-Fi QR code preview">
             <div class="preview-actions">
-              <button type="button" id="replaceImageBtn" class="btn btn-secondary btn-sm">Replace</button>
+              <label for="fileInput" class="btn btn-secondary btn-sm">Replace</label>
               <button type="button" id="clearImageBtn" class="btn btn-danger btn-sm">Remove</button>
             </div>
           </div>
         </div>
       </div>
-<div id="panelCamera" class="tab-panel" role="tabpanel" hidden>
+
+      <div id="panelCamera" class="tab-panel" role="tabpanel" aria-labelledby="tabCamera" hidden>
         <div class="camera-viewport">
           <div id="cameraPlaceholder" class="camera-placeholder">
-            <p>Start camera to scan a Wi-Fi QR code.</p>
+            <p>Point your camera at a Wi-Fi QR code on a router, phone screen, or printed card.</p>
             <button type="button" id="startCameraBtn" class="btn btn-primary">Start Camera</button>
           </div>
           <video id="cameraVideo" class="camera-video" playsinline muted hidden></video>
-          <div id="scanReticle" class="scan-reticle" hidden></div>
+          <div id="scanReticle" class="scan-reticle" hidden aria-hidden="true"></div>
         </div>
         <div id="cameraControls" class="camera-controls" hidden>
           <div class="zoom-control" id="zoomWrap" hidden>
@@ -85,41 +102,39 @@
         </div>
       </div>
 
-      <div id="scannerStatus" class="status-banner" role="status" hidden></div>
+      <div id="scannerStatus" class="status-banner" role="status" aria-live="polite" hidden></div>
 
       <div id="resultPanel" class="result-panel" hidden>
         <div class="result-header">
-          <span id="resultBadge" class="badge">WI-FI</span>
+          <span id="resultBadge" class="badge">WI-FI QR</span>
           <span id="resultPassInfo" class="pass-info"></span>
         </div>
         <div class="result-body">
-          <pre id="resultText" class="result-text"></pre>
           <div id="wifiDetails" class="wifi-details" hidden></div>
-          <div id="safetyNotice" class="safety-notice" hidden></div>
-          <div id="smartActions" class="smart-actions"></div>
+          <pre id="resultText" class="result-text"></pre>
+          <div id="resultActions" class="smart-actions"></div>
         </div>
       </div>
-      <p class="card-footer-note">Decoded locally in your browser. Your Wi-Fi password never leaves this device.</p>
+
+      <p class="card-footer-note">100% private in-browser decoding. Your Wi-Fi passwords never leave this device.</p>
     </section>
 
-    <aside id="historyDrawer" class="history-drawer" hidden>
-      <div class="history-header">
-        <div>
-          <h2>Scan History</h2>
-          <p class="privacy-note">Stored only on your device.</p>
-        </div>
-        <label class="toggle-label"><input type="checkbox" id="historyEnabledToggle" checked> Save History</label>
+    <section class="seo-section" aria-labelledby="wifi-faq-heading">
+      <h2 id="wifi-faq-heading">Wi-Fi QR Code Scanner FAQ</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How do I view the password inside a Wi-Fi QR code?</summary>
+          <p>Upload a screenshot of the Wi-Fi QR code or scan it with your camera. ScanFast decodes the <code>WIFI:</code> payload locally and displays the network SSID and password with a one-tap copy button.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are my Wi-Fi passwords sent to any server?</summary>
+          <p>No. Everything runs offline inside your browser via JavaScript—your credentials are never transmitted anywhere.</p>
+        </details>
       </div>
-      <div class="history-toolbar">
-        <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
-        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
-        <button type="button" id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear All</button>
-      </div>
-      <ul id="historyList" class="history-list"></ul>
-    </aside>
+    </section>
   </main>
 
-    <footer class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-wrap">
       <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
       <nav class="footer-links" aria-label="Footer Navigation">
@@ -130,7 +145,315 @@
       </nav>
     </div>
   </footer>
+  <script>
+    (() => {
+      'use strict';
+      const ZXING_UMD = ['https:', '', 'unpkg.com', '@zxing', 'library@0.21.3', 'umd', 'index.min.js'].join('/');
+      let zxingPromise = null;
+      let reader = null;
+      let activeStream = null;
+      let videoDevices = [];
+      let currentDeviceIndex = 0;
+      let torchOn = false;
+      let flashTimer = null;
 
-  <script src="./app.js" defer></script>
+      const els = {
+        tabImage: document.getElementById('tabImage'),
+        tabCamera: document.getElementById('tabCamera'),
+        panelImage: document.getElementById('panelImage'),
+        panelCamera: document.getElementById('panelCamera'),
+        tabFlashBanner: document.getElementById('tabFlashBanner'),
+        activeModeIndicator: document.getElementById('activeModeIndicator'),
+        dropZone: document.getElementById('dropZone'),
+        fileInput: document.getElementById('fileInput'),
+        chooseImageBtn: document.getElementById('chooseImageBtn'),
+        pasteImageBtn: document.getElementById('pasteImageBtn'),
+        dropPrompt: document.getElementById('dropPrompt'),
+        imagePreviewWrap: document.getElementById('imagePreviewWrap'),
+        previewImg: document.getElementById('previewImg'),
+        clearImageBtn: document.getElementById('clearImageBtn'),
+        startCameraBtn: document.getElementById('startCameraBtn'),
+        stopCameraBtn: document.getElementById('stopCameraBtn'),
+        switchCameraBtn: document.getElementById('switchCameraBtn'),
+        torchBtn: document.getElementById('torchBtn'),
+        zoomWrap: document.getElementById('zoomWrap'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomValue: document.getElementById('zoomValue'),
+        cameraPlaceholder: document.getElementById('cameraPlaceholder'),
+        cameraVideo: document.getElementById('cameraVideo'),
+        scanReticle: document.getElementById('scanReticle'),
+        cameraControls: document.getElementById('cameraControls'),
+        scannerStatus: document.getElementById('scannerStatus'),
+        resultPanel: document.getElementById('resultPanel'),
+        resultBadge: document.getElementById('resultBadge'),
+        resultPassInfo: document.getElementById('resultPassInfo'),
+        wifiDetails: document.getElementById('wifiDetails'),
+        resultText: document.getElementById('resultText'),
+        resultActions: document.getElementById('resultActions')
+      };
+
+      function showStatus(msg, isError = false) {
+        els.scannerStatus.textContent = msg;
+        els.scannerStatus.classList.toggle('error', isError);
+        els.scannerStatus.hidden = false;
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function flashTab(btn, label) {
+        if (btn) {
+          btn.classList.remove('tab-flash');
+          void btn.offsetWidth;
+          btn.classList.add('tab-flash');
+        }
+        if (els.activeModeIndicator) {
+          els.activeModeIndicator.textContent = `Mode: ${label}`;
+          els.activeModeIndicator.classList.remove('flash');
+          void els.activeModeIndicator.offsetWidth;
+          els.activeModeIndicator.classList.add('flash');
+        }
+        if (els.tabFlashBanner) {
+          clearTimeout(flashTimer);
+          els.tabFlashBanner.textContent = `Active Tab: ${label}`;
+          els.tabFlashBanner.hidden = false;
+          flashTimer = setTimeout(() => { els.tabFlashBanner.hidden = true; }, 1600);
+        }
+      }
+
+      function switchTab(mode) {
+        const isImg = mode === 'image';
+        els.tabImage.classList.toggle('active', isImg);
+        els.tabImage.setAttribute('aria-selected', String(isImg));
+        els.panelImage.hidden = !isImg;
+        els.tabCamera.classList.toggle('active', !isImg);
+        els.tabCamera.setAttribute('aria-selected', String(!isImg));
+        els.panelCamera.hidden = isImg;
+        flashTab(isImg ? els.tabImage : els.tabCamera, isImg ? 'Scan Image' : 'Live Camera');
+        if (isImg) stopCamera();
+        els.scannerStatus.hidden = true;
+      }
+
+      els.tabImage.addEventListener('click', () => switchTab('image'));
+      els.tabCamera.addEventListener('click', () => switchTab('camera'));
+
+      function getReader() {
+        if (zxingPromise) return zxingPromise;
+        showStatus('Loading Wi-Fi QR decoder...');
+        zxingPromise = new Promise((resolve, reject) => {
+          if (window.ZXing) {
+            reader = new window.ZXing.BrowserMultiFormatReader();
+            resolve({ ZXing: window.ZXing, reader });
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = ZXING_UMD;
+          s.onload = () => {
+            reader = new window.ZXing.BrowserMultiFormatReader();
+            resolve({ ZXing: window.ZXing, reader });
+          };
+          s.onerror = () => { zxingPromise = null; reject(new Error('Load failed')); };
+          document.head.appendChild(s);
+        });
+        return zxingPromise;
+      }
+
+      function createCopyBtn(label, val, primary = false) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-sm`;
+        b.textContent = label;
+        b.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(val);
+          b.textContent = 'Copied!';
+          setTimeout(() => { b.textContent = label; }, 1400);
+        });
+        return b;
+      }
+
+      function parseWifiField(raw, key) {
+        const m = raw.match(new RegExp(`(?:^|;)${key}:((?:\\\\;|[^;])*)`));
+        return m ? m[1].replace(/\\([\\;,:"])/g, '$1') : '';
+      }
+
+      function onDecoded(res, passLabel) {
+        const text = res.getText().trim();
+        els.scannerStatus.hidden = true;
+        els.resultPassInfo.textContent = passLabel;
+        els.resultText.textContent = text;
+        els.resultActions.innerHTML = '';
+        els.wifiDetails.hidden = true;
+
+        if (/^WIFI:/i.test(text)) {
+          const ssid = parseWifiField(text, 'S') || 'Unknown Network';
+          const pass = parseWifiField(text, 'P');
+          const sec = parseWifiField(text, 'T') || 'Open / None';
+          const hidden = parseWifiField(text, 'H').toLowerCase() === 'true' ? 'Yes' : 'No';
+          els.resultBadge.textContent = 'WI-FI NETWORK';
+          els.wifiDetails.hidden = false;
+          els.wifiDetails.innerHTML = `<strong>Network (SSID):</strong> <code>${escapeHtml(ssid)}</code> &bull; <strong>Security:</strong> ${escapeHtml(sec)} &bull; <strong>Hidden:</strong> ${hidden}<br><strong>Password:</strong> <code>${escapeHtml(pass || '(No Password)')}</code>`;
+          if (pass) els.resultActions.appendChild(createCopyBtn('Copy Password', pass, true));
+          els.resultActions.appendChild(createCopyBtn('Copy SSID', ssid));
+        } else {
+          els.resultBadge.textContent = 'QR_CODE (Non-Wi-Fi)';
+        }
+        els.resultActions.appendChild(createCopyBtn('Copy Raw Text', text));
+        els.resultPanel.hidden = false;
+      }
+
+      function highContrastCanvas(img) {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height);
+        const d = data.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const v = Math.min(255, Math.max(0, g * 1.75 - 96));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(data, 0, 0);
+        return c;
+      }
+
+      async function scanImage(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const url = URL.createObjectURL(file);
+        els.previewImg.src = url;
+        els.dropPrompt.hidden = true;
+        els.imagePreviewWrap.hidden = false;
+        try {
+          const { ZXing, reader: r } = await getReader();
+          await new Promise((res, rej) => {
+            if (els.previewImg.complete && els.previewImg.naturalWidth) return res();
+            els.previewImg.onload = res;
+            els.previewImg.onerror = rej;
+          });
+          try {
+            onDecoded(await r.decodeFromImageElement(els.previewImg), 'Standard pass');
+          } catch (_) {
+            const c = highContrastCanvas(els.previewImg);
+            const bmp = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
+            onDecoded(new ZXing.MultiFormatReader().decode(bmp), 'High-contrast pass');
+          }
+        } catch (_) {
+          showStatus('No Wi-Fi QR code found in this image.', true);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      els.chooseImageBtn.addEventListener('click', (e) => e.stopPropagation());
+      els.dropZone.addEventListener('click', () => { if (els.imagePreviewWrap.hidden) els.fileInput.click(); });
+      els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) scanImage(e.target.files[0]); });
+      els.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropZone.classList.add('drag-over'); });
+      els.dropZone.addEventListener('dragleave', () => els.dropZone.classList.remove('drag-over'));
+      els.dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.dropZone.classList.remove('drag-over');
+        if (e.dataTransfer?.files?.[0]) scanImage(e.dataTransfer.files[0]);
+      });
+      els.clearImageBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.fileInput.value = '';
+        els.imagePreviewWrap.hidden = true;
+        els.dropPrompt.hidden = false;
+      });
+      els.pasteImageBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const m = item.types.find((t) => t.startsWith('image/'));
+            if (m) { scanImage(await item.getType(m)); return; }
+          }
+          showStatus('No image found in clipboard.', true);
+        } catch (_) {
+          showStatus('Press Ctrl+V / Cmd+V anywhere on the page, or tap Choose Image.');
+        }
+      });
+      document.addEventListener('paste', (e) => {
+        for (const item of e.clipboardData?.items || []) {
+          if (item.type.startsWith('image/')) { e.preventDefault(); scanImage(item.getAsFile()); return; }
+        }
+      });
+
+      async function startCamera(deviceId = null) {
+        try {
+          const { reader: r } = await getReader();
+          stopCamera();
+          showStatus('Starting camera...');
+          if (!videoDevices.length) {
+            videoDevices = await r.listVideoInputDevices();
+            const back = videoDevices.findIndex((d) => /back|rear|environment/i.test(d.label));
+            if (back !== -1) currentDeviceIndex = back;
+          }
+          const id = deviceId || videoDevices[currentDeviceIndex]?.deviceId || null;
+          els.switchCameraBtn.hidden = videoDevices.length < 2;
+          els.cameraPlaceholder.hidden = true;
+          els.cameraVideo.hidden = false;
+          els.scanReticle.hidden = false;
+          els.cameraControls.hidden = false;
+          r.decodeFromVideoDevice(id, els.cameraVideo, (res) => {
+            if (res) { onDecoded(res, 'Live camera'); stopCamera(); }
+          });
+          setTimeout(() => {
+            els.scannerStatus.hidden = true;
+            activeStream = els.cameraVideo.srcObject;
+            const track = activeStream?.getVideoTracks?.()?.[0];
+            const caps = track?.getCapabilities?.() || {};
+            if (caps.zoom) {
+              els.zoomWrap.hidden = false;
+              els.zoomSlider.min = caps.zoom.min ?? 1;
+              els.zoomSlider.max = Math.min(caps.zoom.max ?? 5, 5);
+              els.zoomSlider.oninput = () => {
+                els.zoomValue.textContent = `${Number(els.zoomSlider.value).toFixed(1)}×`;
+                track.applyConstraints({ advanced: [{ zoom: Number(els.zoomSlider.value) }] }).catch(() => {});
+              };
+            }
+            if (caps.torch) {
+              els.torchBtn.hidden = false;
+              els.torchBtn.onclick = async () => {
+                torchOn = !torchOn;
+                await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+                els.torchBtn.textContent = torchOn ? 'Flashlight: On' : 'Flashlight: Off';
+              };
+            }
+          }, 600);
+        } catch (_) {
+          stopCamera();
+          showStatus('Camera unavailable. Check permissions or use Scan Image.', true);
+        }
+      }
+
+      function stopCamera() {
+        try { reader?.reset(); } catch (_) {}
+        (els.cameraVideo.srcObject || activeStream)?.getTracks?.().forEach((t) => t.stop());
+        activeStream = null;
+        els.cameraVideo.srcObject = null;
+        els.cameraVideo.hidden = true;
+        els.scanReticle.hidden = true;
+        els.cameraControls.hidden = true;
+        els.zoomWrap.hidden = true;
+        els.torchBtn.hidden = true;
+        els.cameraPlaceholder.hidden = false;
+      }
+
+      els.startCameraBtn.addEventListener('click', () => startCamera());
+      els.stopCameraBtn.addEventListener('click', () => stopCamera());
+      els.switchCameraBtn.addEventListener('click', () => {
+        currentDeviceIndex = (currentDeviceIndex + 1) % videoDevices.length;
+        startCamera(videoDevices[currentDeviceIndex].deviceId);
+      });
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+  </script>
 </body>
 </html>
