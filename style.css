@@ -1,5 +1,5 @@
 :root {
-  --bg: #f8fafc; 
+  --bg: #f8fafc;
   --surface: #ffffff;
   --surface-alt: #f1f5f9;
   --text: #0f172a;
@@ -7,6 +7,7 @@
   --border: #e2e8f0;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
   --danger: #dc2626;
   --danger-hover: #b91c1c;
   --success-bg: #ecfdf5;
@@ -14,8 +15,8 @@
   --warn-bg: #fffbeb;
   --warn-text: #92400e;
   --warn-border: #fde68a;
-  --radius: 12px;
-  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -53,7 +54,8 @@ body {
 
 /* Top Navigation Bar */
 .site-header {
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -76,8 +78,8 @@ body {
   align-items: center;
   gap: 8px;
   font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
+  font-size: 1.22rem;
+  letter-spacing: -0.025em;
   color: var(--text);
   text-decoration: none;
 }
@@ -117,7 +119,7 @@ body {
 }
 
 .nav-link.active {
-  background: #eff6ff;
+  background: var(--primary-soft);
   color: var(--primary);
   border-color: #bfdbfe;
   font-weight: 700;
@@ -132,7 +134,7 @@ body {
 
 /* Current Page Awareness Bar */
 .active-page-bar {
-  background: #eff6ff;
+  background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
   border-top: 1px solid #dbeafe;
   padding: 6px 0;
   font-size: 0.8125rem;
@@ -185,11 +187,11 @@ body {
   padding: 10px 16px;
   font-size: 0.9375rem;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s, box-shadow 0.15s;
 }
 
 .btn:active {
@@ -204,6 +206,7 @@ body {
 .btn-primary {
   background: var(--primary);
   color: #fff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
 }
 
 .btn-primary:hover {
@@ -253,7 +256,7 @@ body {
 .hero-intro h1 {
   margin: 0 0 6px;
   font-size: clamp(1.5rem, 3vw, 2rem);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .subtitle {
@@ -318,25 +321,25 @@ body {
   padding: 6px 12px;
   border-bottom: 1px solid #bfdbfe;
   letter-spacing: 0.01em;
-  animation: bannerFlashFade 1.5s ease forwards;
+  animation: bannerFlashFade 1.6s ease forwards;
 }
 
 @keyframes bannerFlashFade {
   0% { opacity: 0; transform: translateY(-4px); background: #2563eb; color: #ffffff; }
   18% { opacity: 1; transform: translateY(0); background: #2563eb; color: #ffffff; }
   75% { opacity: 1; background: #dbeafe; color: #1e40af; }
-  100% { opacity: 0.9; background: #eff6ff; color: #1e40af; }
+  100% { opacity: 0.92; background: #eff6ff; color: #1e40af; }
 }
 
 .tab-panel {
   padding: 20px;
 }
 
-/* Scan Image Mode (Fixed min-height prevents CLS) */
+/* Scan Image Mode */
 .drop-zone {
   min-height: 290px;
   border: 2px dashed #cbd5e1;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -348,9 +351,10 @@ body {
   transition: border-color 0.15s, background 0.15s;
 }
 
+.drop-zone:hover,
 .drop-zone.drag-over {
   border-color: var(--primary);
-  background: #eff6ff;
+  background: var(--primary-soft);
 }
 
 .drop-prompt svg {
@@ -399,6 +403,7 @@ kbd {
   border-radius: 8px;
   border: 1px solid var(--border);
   object-fit: contain;
+  background: #ffffff;
 }
 
 .preview-actions {
@@ -408,13 +413,13 @@ kbd {
   flex-wrap: wrap;
 }
 
-/* Camera Mode (Fixed height prevents CLS) */
+/* Camera Mode with Animated Scan Line */
 .camera-viewport {
   position: relative;
   width: 100%;
   height: 310px;
   background: #0f172a;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -446,16 +451,33 @@ kbd {
 
 .scan-reticle {
   position: absolute;
-  width: 210px;
-  height: 210px;
-  border: 2px solid rgba(96, 165, 250, 0.85);
+  width: 215px;
+  height: 215px;
+  border: 2px solid rgba(96, 165, 250, 0.9);
   border-radius: 14px;
-  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42);
   pointer-events: none;
+  overflow: hidden;
+}
+
+.scan-reticle::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #60a5fa, transparent);
+  box-shadow: 0 0 8px #38bdf8;
+  animation: laserSweep 2.2s ease-in-out infinite;
+}
+
+@keyframes laserSweep {
+  0%, 100% { top: 8%; }
+  50% { top: 90%; }
 }
 
 .barcode-reticle {
-  width: 250px;
+  width: 260px;
   height: 120px;
 }
 
@@ -484,7 +506,6 @@ kbd {
   flex-wrap: wrap;
   justify-content: center;
 }
-
 /* Status Banner */
 .status-banner {
   margin: 0 20px 16px;
@@ -547,6 +568,7 @@ kbd {
   padding: 10px 12px;
   background: var(--success-bg);
   color: var(--success-text);
+  border: 1px solid #a7f3d0;
   border-radius: 8px;
   font-size: 0.875rem;
 }
@@ -911,4 +933,3 @@ kbd {
   flex-wrap: wrap;
   justify-content: center;
 }
-
