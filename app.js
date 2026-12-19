@@ -1,5 +1,5 @@
 (() => {
-  'use strict'; 
+  'use strict';
 
   const ZXING_UMD = 'https://' + 'https://unpkg.com';
   const HISTORY_KEY = 'scanfast_history_v1';
@@ -134,7 +134,7 @@
       els.tabFlashBanner.style.animation = '';
       flashBannerTimer = setTimeout(() => {
         if (els.tabFlashBanner) els.tabFlashBanner.hidden = true;
-      }, 1600);
+      }, 1700);
     }
   }
 
@@ -450,7 +450,7 @@
     if (els.cameraPlaceholder) els.cameraPlaceholder.hidden = false;
   }
   function handleDecodeSuccess(result, passLabel) {
-    const text = result.getText();
+    const text = result.getText().trim();
     const format = result.getBarcodeFormat ? String(result.getBarcodeFormat()) : 'CODE';
 
     playBeep();
@@ -481,6 +481,16 @@
       els.smartActions.appendChild(createActionLink('Open Link', text));
     } else if (/^upi:\/\/pay/i.test(text)) {
       category = 'UPI Payment';
+      try {
+        const upiUrl = new URL(text);
+        const pa = upiUrl.searchParams.get('pa') || 'Unknown VPA';
+        const pn = upiUrl.searchParams.get('pn') || '';
+        const am = upiUrl.searchParams.get('am') || '';
+        if (els.wifiDetails) {
+          els.wifiDetails.hidden = false;
+          els.wifiDetails.innerHTML = `<strong>UPI ID:</strong> <code>${escapeHtml(pa)}</code>${pn ? ` &bull; <strong>Payee:</strong> ${escapeHtml(pn)}` : ''}${am ? `<br><strong>Amount:</strong> ₹${escapeHtml(am)}` : ''}`;
+        }
+      } catch (_) {}
       els.smartActions.appendChild(createActionLink('Pay via UPI App', text));
     } else if (/^WIFI:/i.test(text)) {
       category = 'Wi-Fi';
@@ -494,11 +504,28 @@
       if (pass) {
         els.smartActions.appendChild(createCopyButton('Copy Password', pass));
       }
+    } else if (/^BEGIN:VCARD/i.test(text)) {
+      category = 'Contact Card';
+      const fn = (text.match(/FN:([^\r\n]*)/i) || [])[1] || 'Contact';
+      const vcfBtn = document.createElement('button');
+      vcfBtn.type = 'button';
+      vcfBtn.className = 'btn btn-primary btn-sm';
+      vcfBtn.textContent = `Save Contact (${fn})`;
+      vcfBtn.addEventListener('click', () => downloadBlob(`${fn.replace(/\s+/g, '_')}.vcf`, text, 'text/vcard'));
+      els.smartActions.appendChild(vcfBtn);
+    } else if (/^mailto:/i.test(text)) {
+      category = 'Email';
+      els.smartActions.appendChild(createActionLink('Send Email', text));
+    } else if (/^tel:/i.test(text)) {
+      category = 'Phone Number';
+      els.smartActions.appendChild(createActionLink('Call Number', text));
+    } else if (/^smsto?:|^sms:/i.test(text)) {
+      category = 'SMS Message';
+      els.smartActions.appendChild(createActionLink('Send SMS', text));
     } else if (/^\d{8,14}$/.test(text)) {
       category = 'Product Barcode';
-      els.smartActions.appendChild(
-        createActionLink('Search Product', `https://google.com{encodeURIComponent(text)}`)
-      );
+      const searchUrl = ['https:', '', 'google.com', 'search?q='].join('/') + encodeURIComponent(text);
+      els.smartActions.appendChild(createActionLink('Search Product', searchUrl));
     }
 
     if (els.resultBadge) els.resultBadge.textContent = `${category} (${format})`;
@@ -663,7 +690,6 @@
     }
   });
 
-  // Dynamic Top Navigation Active Tab Highlighter
   function syncActiveNavTab() {
     const path = window.location.pathname.split('/').pop() || 'index.html';
     const hash = window.location.hash;
