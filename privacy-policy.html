@@ -3,51 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — Zero Server Uploads</title>
-  <meta name="description" content="Read our privacy commitment: camera feeds, uploaded screenshots, and generated QR codes are processed 100% locally on your device.">
+  <title>Privacy Policy — ScanFast QR &amp; Barcode Utility</title>
+  <meta name="description" content="ScanFast Privacy Policy: Learn how ScanFast processes QR codes, barcodes, camera feeds, and images 100% locally in your browser with zero server uploads.">
+  <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand"><span>ScanFast</span></a>
-      <nav class="main-nav" aria-label="Primary">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
+        <span>ScanFast</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
+        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
+        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Page: <strong>Privacy Policy</strong></span>
+        <span class="active-mode-pill">Last Updated: December 2026</span>
+      </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="seo-section">
+    <section class="hero-intro">
       <h1>Privacy Policy</h1>
-      <p><strong>Effective Date:</strong> December 2026</p>
+      <p class="subtitle">Your images, camera streams, and decoded QR contents stay 100% on your device.</p>
+    </section>
 
-      <h2>1. Local Browser Processing</h2>
-      <p>Your privacy is built into the design of this service. When you scan a QR code or barcode using your camera, upload an image file, paste a screenshot, or generate a new code, all processing occurs strictly inside your browser memory. We do not transmit, store, or view your images, Wi-Fi passwords, UPI strings, or decoded text on any backend server.</p>
+    <section class="seo-section">
+      <h2>1. 100% Client-Side Processing</h2>
+      <p><strong>ScanFast</strong> is engineered as a client-side web utility. All QR code scanning, barcode decoding, Wi-Fi credential parsing, and QR/barcode generation run locally inside your browser using JavaScript.</p>
+      <ul>
+        <li><strong>Uploaded &amp; Pasted Images:</strong> Image files selected from your device, dragged into the drop zone, or pasted from your clipboard are read locally via browser memory (<code>URL.createObjectURL</code> and HTML5 Canvas) and are never uploaded to any server.</li>
+        <li><strong>Camera Access:</strong> Camera permissions are used solely to read live video frames in real time on your device. Video streams are never recorded, stored, or transmitted externally.</li>
+        <li><strong>Generated Codes:</strong> Custom QR codes and barcodes (including Wi-Fi passwords, UPI IDs, and vCards) are rendered locally in your browser.</li>
+      </ul>
 
-      <h2>2. Device Storage (localStorage)</h2>
-      <p>To make repeat daily use convenient, recent scan results may be saved locally in your browser's <code>localStorage</code>. This data stays exclusively on your device. You can disable history saving, export your records to JSON/CSV, or erase all stored items at any time from the History panel.</p>
+      <h2>2. Local Browser Storage (Scan History)</h2>
+      <p>To make your workflow convenient, ScanFast offers an optional local <strong>Scan History</strong> feature stored exclusively inside your own browser's <code>localStorage</code>. You can disable history saving at any time using the <strong>Save History</strong> toggle or wipe all saved entries immediately by clicking <strong>Clear All</strong>.</p>
 
-      <h2>3. Camera &amp; Clipboard Permissions</h2>
-      <p>Camera and clipboard access are requested only when you actively click the corresponding buttons. Video streams are used solely for live frame detection and stop immediately when you close the camera or switch tabs.</p>
+      <h2>3. Hosting &amp; Network Requests</h2>
+      <p>ScanFast is hosted on <strong>Cloudflare Pages</strong>. Like all websites on the internet, standard HTTP request metadata (such as IP address, browser user-agent, and timestamp) may be processed temporarily by Cloudflare's edge network for security, DDoS mitigation, and content delivery. Open-source decoding/rendering libraries (such as ZXing, QRCode, and JsBarcode) are loaded from public CDNs (unpkg / jsDelivr) and cached locally by your browser's Service Worker.</p>
+      <h2>4. Third-Party Links</h2>
+      <p>When you scan a QR code containing an external URL, UPI payment link, or WhatsApp link, ScanFast displays a safety preview and lets you choose whether to open that destination. Once you leave ScanFast for a third-party website or app, that external service's own privacy policy applies.</p>
 
-      <h2>4. Hosting &amp; Third-Party Libraries</h2>
-      <p>This static site is delivered over HTTPS via Cloudflare Pages, which may process standard network connection logs (such as IP addresses) for security and content delivery. Open-source decoding and rendering scripts are loaded from public CDNs.</p>
+      <h2>5. Children's Privacy</h2>
+      <p>ScanFast does not knowingly collect personal information from anyone, including children under the age of 13, because no account registration or server-side data collection exists.</p>
+
+      <h2>6. Contact &amp; Updates</h2>
+      <p>We may update this Privacy Policy periodically to reflect new features or legal requirements. If you have questions about how ScanFast handles privacy, please reach out via our <a href="contact.html">Contact page</a>.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-wrap">
-      <p>&copy; 2026 All Rights Reserved &bull; Browser-First QR &amp; Barcode Utility</p>
-      <nav class="footer-links" aria-label="Footer">
+      <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
+      <nav class="footer-links" aria-label="Footer Navigation">
         <a href="about.html">About</a>
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="privacy-policy.html" aria-current="page">Privacy Policy</a>
         <a href="terms.html">Terms of Use</a>
         <a href="contact.html">Contact</a>
       </nav>
     </div>
   </footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
