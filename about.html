@@ -3,52 +3,133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us — Browser-Based QR &amp; Barcode Utility</title>
-  <meta name="description" content="Learn how our browser-first QR code and barcode scanner and generator protects your privacy with zero server uploads.">
+  <title>About ScanFast — Private In-Browser QR &amp; Barcode Utility</title>
+  <meta name="description" content="Learn about ScanFast: a fast, free, and 100% client-side QR code scanner, Wi-Fi reader, barcode decoder, and QR/barcode generator built for privacy and speed.">
+  <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand"><span>ScanFast</span></a>
-      <nav class="main-nav" aria-label="Primary">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
+        <span>ScanFast</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
         <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Page: <strong>About ScanFast</strong></span>
+        <span class="active-mode-pill">100% Client-Side Privacy</span>
+      </div>
     </div>
   </header>
 
   <main class="container main-content">
+    <section class="hero-intro">
+      <h1>About ScanFast</h1>
+      <p class="subtitle">A fast, ad-light, privacy-first QR code and barcode toolkit that runs 100% inside your browser.</p>
+    </section>
+
     <section class="seo-section">
-      <h1>About This Application</h1>
-      <p>This web utility provides fast, free QR code and 1D barcode scanning and creation directly inside your web browser—without requiring app installations, account sign-ups, or cloud uploads.</p>
+      <h2>Why We Built ScanFast</h2>
+      <p>Most online QR scanners upload your camera frames or personal screenshots to remote servers, slow you down with pop-ups, or require installing bloated mobile apps. <strong>ScanFast</strong> solves this by running all decoding and code generation directly on your device using modern browser JavaScript.</p>
 
-      <h2>How Our Architecture Protects Privacy</h2>
-      <p>Unlike traditional online tools that upload your photos to a remote server for decoding, all image parsing, camera frame analysis, and code rendering happen locally on your device using modern JavaScript and HTML5 Canvas APIs.</p>
-
-      <h2>Core Capabilities</h2>
-      <ul class="steps-list">
-        <li><strong>Multi-Format Scanning:</strong> Reads QR codes, Wi-Fi network credentials, UPI payment links, WhatsApp invites, and retail/logistics 1D barcodes (EAN-13, UPC-A, Code 128).</li>
-        <li><strong>Dual-Pass Image Recovery:</strong> Automatically enhances grayscale contrast when an initial scan encounters blurry or low-contrast images.</li>
-        <li><strong>Instant Code Generation:</strong> Creates customizable QR codes and 1D barcodes with real-time luminance contrast checks and PNG/SVG exports.</li>
-      </ul>
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="info-box">
+          <h3>Zero Server Uploads</h3>
+          <p>Your screenshots, Wi-Fi passwords, UPI payment QRs, and webcam streams never leave your phone or computer.</p>
+        </div>
+        <div class="info-box">
+          <h3>Dual-Pass Decoding</h3>
+          <p>When a QR code or barcode is blurry or low-contrast, our engine automatically applies grayscale contrast enhancement and retries.</p>
+        </div>
+        <div class="info-box">
+          <h3>Static Codes That Never Expire</h3>
+          <p>Every QR code and barcode you generate is encoded directly into the image without tracking redirects or expiration limits.</p>
+        </div>
+        <div class="info-box">
+          <h3>Works Offline (PWA)</h3>
+          <p>Install ScanFast to your home screen or desktop to scan and generate QR codes even without an active internet connection.</p>
+        </div>
+      </div>
+    </section>
+    <section class="seo-section">
+      <h2>All-in-One Utility Suite</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>What It Does</th>
+              <th>Quick Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>QR &amp; Barcode Scanner</strong></td>
+              <td>Live camera scanning with zoom &amp; flashlight plus image/clipboard decoding</td>
+              <td><a href="index.html">Open Scanner</a></td>
+            </tr>
+            <tr>
+              <td><strong>Image &amp; Screenshot Scanner</strong></td>
+              <td>Drag-and-drop or <kbd>Ctrl+V</kbd> paste decoding for saved screenshots</td>
+              <td><a href="image-qrscanner.html">Open Image Tool</a></td>
+            </tr>
+            <tr>
+              <td><strong>Wi-Fi QR Reader</strong></td>
+              <td>Reveals SSID, encryption type, and plain-text password with 1-tap copy</td>
+              <td><a href="wifi-scanner.html">Open Wi-Fi Reader</a></td>
+            </tr>
+            <tr>
+              <td><strong>1D &amp; 2D Barcode Scanner</strong></td>
+              <td>Decodes EAN-13, UPC-A, Code 128, PDF417, and Data Matrix labels</td>
+              <td><a href="barcode-scanner.html">Open Barcode Tool</a></td>
+            </tr>
+            <tr>
+              <td><strong>QR &amp; Barcode Generator</strong></td>
+              <td>Creates custom PNG &amp; SVG codes for URLs, Wi-Fi, UPI, WhatsApp, and vCards</td>
+              <td><a href="qr-code-generator.html">Open Generator</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-wrap">
-      <p>&copy; 2026 All Rights Reserved &bull; Browser-First QR &amp; Barcode Utility</p>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="about.html">About</a>
+      <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
+      <nav class="footer-links" aria-label="Footer Navigation">
+        <a href="about.html" aria-current="page">About</a>
         <a href="privacy-policy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Use</a>
         <a href="contact.html">Contact</a>
       </nav>
     </div>
   </footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
