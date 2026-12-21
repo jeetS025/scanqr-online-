@@ -1,20 +1,48 @@
 {
-  "id": "./", 
-  "name": "ScanFast — QR & Barcode Scanner & Generator",
+  "name": "ScanFast — Free Online QR & Barcode Scanner",
   "short_name": "ScanFast",
-  "description": "Fast, private, browser-based QR code and 1D barcode scanner and generator.",
+  "description": "Private, 100% client-side QR code scanner, Wi-Fi password reader, barcode decoder, and QR/barcode generator.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f172a",
   "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "categories": ["utilities", "productivity"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='96' y='96' width='120' height='120' rx='16'/%3E%3Crect x='296' y='96' width='120' height='120' rx='16'/%3E%3Crect x='96' y='296' width='120' height='120' rx='16'/%3E%3Cpath d='M296 296h48v48h-48zM368 368h48v48h-48zM296 400h32M400 296v32'/%3E%3C/g%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%232563eb'/%3E%3Crect x='36' y='36' width='46' height='46' rx='8' fill='none' stroke='%23ffffff' stroke-width='12'/%3E%3Crect x='110' y='36' width='46' height='46' rx='8' fill='none' stroke='%23ffffff' stroke-width='12'/%3E%3Crect x='36' y='110' width='46' height='46' rx='8' fill='none' stroke='%23ffffff' stroke-width='12'/%3E%3Crect x='110' y='110' width='20' height='20' rx='3' fill='%23ffffff'/%3E%3Crect x='136' y='136' width='20' height='20' rx='3' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232563eb'/%3E%3Crect x='96' y='96' width='122' height='122' rx='20' fill='none' stroke='%23ffffff' stroke-width='30'/%3E%3Crect x='294' y='96' width='122' height='122' rx='20' fill='none' stroke='%23ffffff' stroke-width='30'/%3E%3Crect x='96' y='294' width='122' height='122' rx='20' fill='none' stroke='%23ffffff' stroke-width='30'/%3E%3Crect x='294' y='294' width='52' height='52' rx='8' fill='%23ffffff'/%3E%3Crect x='364' y='364' width='52' height='52' rx='8' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan QR / Camera",
+      "short_name": "Scan QR",
+      "url": "./index.html"
+    },
+    {
+      "name": "Scan Image / Screenshot",
+      "short_name": "Scan Image",
+      "url": "./image-qrscanner.html"
+    },
+    {
+      "name": "Wi-Fi QR Scanner",
+      "short_name": "Wi-Fi Scan",
+      "url": "./wifi-scanner.html"
+    },
+    {
+      "name": "Create QR / Barcode",
+      "short_name": "Generate",
+      "url": "./qr-code-generator.html"
     }
   ]
 }
