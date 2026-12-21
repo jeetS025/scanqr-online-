@@ -1,51 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online 1D Barcode Scanner — EAN-13, UPC-A &amp; Code 128 Lookup</title>
-  <meta name="description" content="Scan 1D product and shipping barcodes including EAN-13, UPC-A, and Code 128 from images or camera with instant Amazon and Google product lookup.">
+  <title>ScanFast — Online 1D &amp; 2D Barcode Scanner (EAN, UPC, Code 128)</title>
+  <meta name="description" content="ScanFast Online Barcode Scanner: Scan EAN-13, UPC-A, Code 128, Code 39, Data Matrix, and PDF417 barcodes from product photos, screenshots, or your camera.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        "name": "ScanFast — Online 1D Barcode Scanner",
-        "url": "https://pages.dev",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "All",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Which 1D barcode formats can I scan online?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "This scanner decodes EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, and ITF barcodes from uploaded images, screenshots, or your device camera."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I look up product details after scanning a barcode?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Once decoded, one-tap buttons let you search the barcode number directly on Amazon or Google."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
 </head>
 <body>
   <header class="site-header">
@@ -59,66 +22,82 @@
         </svg>
         <span>ScanFast</span>
       </a>
-
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
         <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link active" aria-current="page">Barcode Scanner</a>
-        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
-        <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
-
       <div class="nav-actions">
         <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
       </div>
     </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Tool: <strong>1D &amp; 2D Barcode Scanner</strong></span>
+        <span class="active-mode-pill" id="activeModeIndicator">Mode: Scan Image</span>
+      </div>
+    </div>
   </header>
-
   <main class="container main-content">
     <section class="hero-intro">
-      <h1>Online 1D Barcode Scanner</h1>
-      <p class="subtitle">Prioritized for EAN-13, UPC-A, and Code 128 barcodes with one-click Amazon and Google product search.</p>
+      <h1>Online Product &amp; Shipping Barcode Scanner</h1>
+      <p class="subtitle">Decode EAN-13, UPC-A, Code 128, Code 39, ITF, Data Matrix, and PDF417 barcodes from images or your camera.</p>
     </section>
 
-    <section class="scanner-card" aria-label="1D Barcode Scanner">
+    <section class="scanner-card" aria-label="Barcode Scanner">
       <div class="tab-bar" role="tablist" aria-label="Barcode Scan Mode">
-        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true">Scan Image</button>
-        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false">Camera</button>
+        <button type="button" role="tab" id="tabImage" class="tab-btn active" aria-selected="true" aria-controls="panelImage" data-tab-label="Scan Image">Scan Image</button>
+        <button type="button" role="tab" id="tabCamera" class="tab-btn" aria-selected="false" aria-controls="panelCamera" data-tab-label="Live Camera">Camera</button>
       </div>
 
+      <div id="tabFlashBanner" class="tab-flash-banner" aria-live="polite" hidden></div>
       <input type="file" id="fileInput" accept="image/*" hidden>
 
-      <div id="panelImage" class="tab-panel" role="tabpanel">
-        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or paste a barcode image">
+      <div id="panelImage" class="tab-panel active" role="tabpanel" aria-labelledby="tabImage">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or drop a barcode image">
           <div id="dropPrompt" class="drop-prompt">
-            <p class="drop-title">Drop a barcode image or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd></p>
-            <p class="drop-hint">Optimized for EAN-13, UPC-A, and Code 128</p>
+            <svg width="44" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M3 5v14"/><path d="M7 5v14"/><path d="M10 5v14"/><path d="M14 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/>
+            </svg>
+            <p class="drop-title">Drop a product or shipping barcode image here</p>
+            <p class="drop-hint">Supports PNG, JPG, WEBP — or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to paste</p>
             <div class="drop-actions">
               <label for="fileInput" id="chooseImageBtn" class="btn btn-primary">Choose Image</label>
-              <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste</button>
+              <button type="button" id="pasteImageBtn" class="btn btn-secondary">Paste Screenshot</button>
             </div>
           </div>
           <div id="imagePreviewWrap" class="image-preview-wrap" hidden>
-            <img id="previewImg" alt="Barcode image preview">
-            <button type="button" id="clearImageBtn" class="btn btn-secondary btn-sm">Scan Another Image</button>
+            <img id="previewImg" alt="Uploaded barcode preview">
+            <div class="preview-actions">
+              <label for="fileInput" class="btn btn-secondary btn-sm">Replace</label>
+              <button type="button" id="clearImageBtn" class="btn btn-danger btn-sm">Remove</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="panelCamera" class="tab-panel" role="tabpanel" hidden>
+      <div id="panelCamera" class="tab-panel" role="tabpanel" aria-labelledby="tabCamera" hidden>
         <div class="camera-viewport">
           <div id="cameraPlaceholder" class="camera-placeholder">
-            <p>Hold barcode horizontally inside the guide frame.</p>
+            <p>Hold the horizontal barcode lines inside the wide guide box.</p>
             <button type="button" id="startCameraBtn" class="btn btn-primary">Start Camera</button>
           </div>
           <video id="cameraVideo" class="camera-video" playsinline muted hidden></video>
           <div id="scanReticle" class="scan-reticle barcode-reticle" hidden aria-hidden="true"></div>
         </div>
         <div id="cameraControls" class="camera-controls" hidden>
+          <div class="zoom-control" id="zoomWrap" hidden>
+            <label for="zoomSlider">Zoom: <span id="zoomValue">1.0×</span></label>
+            <input type="range" id="zoomSlider" min="1" max="5" step="0.1" value="1">
+          </div>
           <div class="camera-btn-group">
-            <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">Stop</button>
+            <button type="button" id="torchBtn" class="btn btn-secondary btn-sm" hidden>Flashlight: Off</button>
+            <button type="button" id="switchCameraBtn" class="btn btn-secondary btn-sm">Switch Camera</button>
+            <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">Stop Camera</button>
           </div>
         </div>
       </div>
@@ -127,30 +106,35 @@
 
       <div id="resultPanel" class="result-panel" hidden>
         <div class="result-header">
-          <span id="resultBadge" class="badge">EAN_13</span>
+          <span id="resultBadge" class="badge">BARCODE</span>
           <span id="resultPassInfo" class="pass-info"></span>
         </div>
-        <pre id="resultText" class="result-text"></pre>
-        <div id="lookupActions" class="smart-actions"></div>
+        <div class="result-body">
+          <div id="barcodeMeta" class="wifi-details" hidden></div>
+          <pre id="resultText" class="result-text"></pre>
+          <div id="resultActions" class="smart-actions"></div>
+        </div>
       </div>
+
+      <p class="card-footer-note">100% client-side barcode decoding. Your images never leave this device.</p>
     </section>
 
-    <section class="seo-section" aria-labelledby="barcode-faq-heading">
-      <h2 id="barcode-faq-heading">Frequently Asked Questions</h2>
+    <section class="seo-section" aria-labelledby="bc-faq-heading">
+      <h2 id="bc-faq-heading">Barcode Scanner FAQ</h2>
       <div class="faq-list">
         <details class="faq-item" open>
-          <summary>Which 1D barcode formats can I scan online?</summary>
-          <p>This scanner decodes <strong>EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39</strong>, and <strong>ITF</strong> barcodes from uploaded photos, screenshots, or your live camera.</p>
+          <summary>Which barcode formats are supported?</summary>
+          <p>ScanFast decodes <strong>EAN-13</strong>, <strong>EAN-8</strong>, <strong>UPC-A</strong>, <strong>UPC-E</strong>, <strong>Code 128</strong>, <strong>Code 39</strong>, <strong>Code 93</strong>, <strong>ITF</strong>, <strong>Codabar</strong>, <strong>Data Matrix</strong>, <strong>PDF417</strong>, and <strong>Aztec</strong> codes.</p>
         </details>
         <details class="faq-item">
-          <summary>How do I get the best camera focus on small product barcodes?</summary>
-          <p>Hold the barcode horizontally inside the guide rectangle in bright light, keeping your phone about 15–20 cm away so the camera lens focuses sharply on the vertical bars.</p>
+          <summary>Tips for scanning small or glossy product barcodes</summary>
+          <p>Use the <strong>Zoom</strong> slider (1.5×–2.5×) in Camera mode so your phone stays at a sharp focus distance, and avoid direct glare across the vertical bars.</p>
         </details>
       </div>
     </section>
   </main>
 
-   <footer class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-wrap">
       <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
       <nav class="footer-links" aria-label="Footer Navigation">
@@ -161,19 +145,31 @@
       </nav>
     </div>
   </footer>
-<script>
+  <script>
     (() => {
       'use strict';
-      const ZXING_UMD = 'https://unpkg.com';
+      const ZXING_UMD = ['https:', '', 'unpkg.com', '@zxing', 'library@0.21.3', 'umd', 'index.min.js'].join('/');
+      const FORMAT_NAMES = {
+        0: 'AZTEC', 1: 'CODABAR', 2: 'CODE_39', 3: 'CODE_93', 4: 'CODE_128',
+        5: 'DATA_MATRIX', 6: 'EAN_8', 7: 'EAN_13', 8: 'ITF', 9: 'MAXICODE',
+        10: 'PDF_417', 11: 'QR_CODE', 12: 'RSS_14', 13: 'RSS_EXPANDED',
+        14: 'UPC_A', 15: 'UPC_E', 16: 'UPC_EAN_EXTENSION'
+      };
       let zxingPromise = null;
       let reader = null;
-      let deferredInstallPrompt = null;
+      let activeStream = null;
+      let videoDevices = [];
+      let currentDeviceIndex = 0;
+      let torchOn = false;
+      let flashTimer = null;
 
       const els = {
         tabImage: document.getElementById('tabImage'),
         tabCamera: document.getElementById('tabCamera'),
         panelImage: document.getElementById('panelImage'),
         panelCamera: document.getElementById('panelCamera'),
+        tabFlashBanner: document.getElementById('tabFlashBanner'),
+        activeModeIndicator: document.getElementById('activeModeIndicator'),
         dropZone: document.getElementById('dropZone'),
         fileInput: document.getElementById('fileInput'),
         chooseImageBtn: document.getElementById('chooseImageBtn'),
@@ -184,6 +180,11 @@
         clearImageBtn: document.getElementById('clearImageBtn'),
         startCameraBtn: document.getElementById('startCameraBtn'),
         stopCameraBtn: document.getElementById('stopCameraBtn'),
+        switchCameraBtn: document.getElementById('switchCameraBtn'),
+        torchBtn: document.getElementById('torchBtn'),
+        zoomWrap: document.getElementById('zoomWrap'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomValue: document.getElementById('zoomValue'),
         cameraPlaceholder: document.getElementById('cameraPlaceholder'),
         cameraVideo: document.getElementById('cameraVideo'),
         scanReticle: document.getElementById('scanReticle'),
@@ -192,9 +193,9 @@
         resultPanel: document.getElementById('resultPanel'),
         resultBadge: document.getElementById('resultBadge'),
         resultPassInfo: document.getElementById('resultPassInfo'),
+        barcodeMeta: document.getElementById('barcodeMeta'),
         resultText: document.getElementById('resultText'),
-        lookupActions: document.getElementById('lookupActions'),
-        installAppBtn: document.getElementById('installAppBtn')
+        resultActions: document.getElementById('resultActions')
       };
 
       function showStatus(msg, isError = false) {
@@ -203,170 +204,166 @@
         els.scannerStatus.hidden = false;
       }
 
-      function get1DReader() {
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function flashTab(btn, label) {
+        if (btn) {
+          btn.classList.remove('tab-flash');
+          void btn.offsetWidth;
+          btn.classList.add('tab-flash');
+        }
+        if (els.activeModeIndicator) {
+          els.activeModeIndicator.textContent = `Mode: ${label}`;
+          els.activeModeIndicator.classList.remove('flash');
+          void els.activeModeIndicator.offsetWidth;
+          els.activeModeIndicator.classList.add('flash');
+        }
+        if (els.tabFlashBanner) {
+          clearTimeout(flashTimer);
+          els.tabFlashBanner.textContent = `Active Tab: ${label}`;
+          els.tabFlashBanner.hidden = false;
+          flashTimer = setTimeout(() => { els.tabFlashBanner.hidden = true; }, 1600);
+        }
+      }
+
+      function switchTab(mode) {
+        const isImg = mode === 'image';
+        els.tabImage.classList.toggle('active', isImg);
+        els.tabImage.setAttribute('aria-selected', String(isImg));
+        els.panelImage.hidden = !isImg;
+        els.tabCamera.classList.toggle('active', !isImg);
+        els.tabCamera.setAttribute('aria-selected', String(!isImg));
+        els.panelCamera.hidden = isImg;
+        flashTab(isImg ? els.tabImage : els.tabCamera, isImg ? 'Scan Image' : 'Live Camera');
+        if (isImg) stopCamera();
+        els.scannerStatus.hidden = true;
+      }
+
+      els.tabImage.addEventListener('click', () => switchTab('image'));
+      els.tabCamera.addEventListener('click', () => switchTab('camera'));
+
+      function getReader() {
         if (zxingPromise) return zxingPromise;
-        showStatus('Loading 1D barcode decoder...');
+        showStatus('Loading barcode decoder...');
         zxingPromise = new Promise((resolve, reject) => {
           if (window.ZXing) {
-            reader = createConfiguredReader(window.ZXing);
+            reader = new window.ZXing.BrowserMultiFormatReader();
             resolve({ ZXing: window.ZXing, reader });
             return;
           }
           const s = document.createElement('script');
           s.src = ZXING_UMD;
           s.onload = () => {
-            reader = createConfiguredReader(window.ZXing);
+            reader = new window.ZXing.BrowserMultiFormatReader();
             resolve({ ZXing: window.ZXing, reader });
           };
-          s.onerror = () => {
-            zxingPromise = null;
-            reject(new Error('Failed to load barcode library.'));
-          };
+          s.onerror = () => { zxingPromise = null; reject(new Error('Load failed')); };
           document.head.appendChild(s);
         });
         return zxingPromise;
       }
 
-      function createConfiguredReader(ZXing) {
-        const hints = new Map();
-        const formats = [
-          ZXing.BarcodeFormat.EAN_13,
-          ZXing.BarcodeFormat.UPC_A,
-          ZXing.BarcodeFormat.CODE_128,
-          ZXing.BarcodeFormat.EAN_8,
-          ZXing.BarcodeFormat.UPC_E,
-          ZXing.BarcodeFormat.CODE_39,
-          ZXing.BarcodeFormat.ITF
-        ].filter(Boolean);
-        if (ZXing.DecodeHintType && formats.length) {
-          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
-        }
-        return new ZXing.BrowserMultiFormatReader(hints);
+      function createLink(label, url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'btn btn-primary btn-sm';
+        a.textContent = label;
+        return a;
       }
 
-      function formatName(code, ZXing) {
-        if (typeof code === 'string' && code.trim()) return code;
-        if (ZXing?.BarcodeFormat) {
-          for (const [k, v] of Object.entries(ZXing.BarcodeFormat)) {
-            if (v === code) return k;
-          }
-        }
-        return String(code || '1D_BARCODE');
-      }
-
-      function renderLookupButtons(codeValue) {
-        els.lookupActions.innerHTML = '';
-        const q = encodeURIComponent(codeValue.trim());
-
-        const amazonLink = document.createElement('a');
-        amazonLink.href = `https://amazon.in{q}`;
-        amazonLink.target = '_blank';
-        amazonLink.rel = 'noopener noreferrer nofollow';
-        amazonLink.className = 'btn btn-primary btn-sm';
-        amazonLink.textContent = 'Search on Amazon';
-
-        const googleLink = document.createElement('a');
-        googleLink.href = `https://google.com{q}`;
-        googleLink.target = '_blank';
-        googleLink.rel = 'noopener noreferrer nofollow';
-        googleLink.className = 'btn btn-secondary btn-sm';
-        googleLink.textContent = 'Search on Google';
-
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'btn btn-secondary btn-sm';
-        copyBtn.textContent = 'Copy Code';
-        copyBtn.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(codeValue.trim());
-          copyBtn.textContent = 'Copied!';
-          setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 1400);
+      function createCopyBtn(label, val) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-secondary btn-sm';
+        b.textContent = label;
+        b.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(val);
+          b.textContent = 'Copied!';
+          setTimeout(() => { b.textContent = label; }, 1400);
         });
-
-        els.lookupActions.append(amazonLink, googleLink, copyBtn);
+        return b;
       }
 
-      function onBarcodeDecoded(res, ZXing, passLabel) {
-        const val = res.getText();
+      function onDecoded(res, passLabel) {
+        const text = res.getText().trim();
+        const rawFmt = res.getBarcodeFormat ? res.getBarcodeFormat() : '';
+        const fmt = FORMAT_NAMES[rawFmt] || String(rawFmt || 'BARCODE');
         els.scannerStatus.hidden = true;
-        els.resultBadge.textContent = formatName(res.getBarcodeFormat(), ZXing);
+        els.resultBadge.textContent = fmt;
         els.resultPassInfo.textContent = passLabel;
-        els.resultText.textContent = val;
-        renderLookupButtons(val);
+        els.resultText.textContent = text;
+        els.resultActions.innerHTML = '';
+        els.barcodeMeta.hidden = false;
+        els.barcodeMeta.innerHTML = `<strong>Symbology:</strong> ${escapeHtml(fmt)} &bull; <strong>Length:</strong> ${text.length} characters`;
+
+        const q = encodeURIComponent(text);
+        const googleUrl = ['https:', '', 'google.com', 'search?q='].join('/') + q;
+        const amazonUrl = ['https:', '', 'amazon.in', 's?k='].join('/') + q;
+        els.resultActions.appendChild(createLink('Search Product (Google)', googleUrl));
+        if (/^\d{8,14}$/.test(text)) {
+          els.resultActions.appendChild(createLink('Check on Amazon', amazonUrl));
+        }
+        els.resultActions.appendChild(createCopyBtn('Copy Barcode', text));
         els.resultPanel.hidden = false;
       }
 
-      function boostContrastCanvas(img) {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      function highContrastCanvas(img) {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        const factor = 1.8;
-        const offset = 128 * (1 - factor);
+        const data = ctx.getImageData(0, 0, c.width, c.height);
+        const d = data.data;
         for (let i = 0; i < d.length; i += 4) {
-          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const v = Math.min(255, Math.max(0, gray * factor + offset));
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const v = Math.min(255, Math.max(0, g * 1.8 - 102));
           d[i] = d[i + 1] = d[i + 2] = v;
         }
-        ctx.putImageData(imgData, 0, 0);
-        return canvas;
+        ctx.putImageData(data, 0, 0);
+        return c;
       }
-async function decodeBarcodeFile(file) {
+
+      async function scanImage(file) {
         if (!file || !file.type.startsWith('image/')) return;
         const url = URL.createObjectURL(file);
         els.previewImg.src = url;
         els.dropPrompt.hidden = true;
         els.imagePreviewWrap.hidden = false;
         try {
-          const { ZXing, reader: r } = await get1DReader();
+          const { ZXing, reader: r } = await getReader();
           await new Promise((res, rej) => {
             if (els.previewImg.complete && els.previewImg.naturalWidth) return res();
             els.previewImg.onload = res;
             els.previewImg.onerror = rej;
           });
           try {
-            const res = await r.decodeFromImageElement(els.previewImg);
-            onBarcodeDecoded(res, ZXing, 'Standard pass');
+            onDecoded(await r.decodeFromImageElement(els.previewImg), 'Standard pass');
           } catch (_) {
-            const canvas = boostContrastCanvas(els.previewImg);
-            const lum = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
-            const bmp = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
-            const retry = new ZXing.MultiFormatReader().decode(bmp);
-            onBarcodeDecoded(retry, ZXing, 'High-contrast pass');
+            const c = highContrastCanvas(els.previewImg);
+            const bmp = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
+            onDecoded(new ZXing.MultiFormatReader().decode(bmp), 'High-contrast pass');
           }
         } catch (_) {
-          showStatus('No 1D barcode detected. Ensure bars are sharp and well-lit.', true);
+          showStatus('No barcode detected. Ensure all vertical bars are sharp and uncropped.', true);
         } finally {
           URL.revokeObjectURL(url);
         }
       }
 
-      els.tabImage.addEventListener('click', () => {
-        els.tabImage.classList.add('active');
-        els.tabCamera.classList.remove('active');
-        els.panelImage.hidden = false;
-        els.panelCamera.hidden = true;
-        stopCam();
-      });
-
-      els.tabCamera.addEventListener('click', () => {
-        els.tabCamera.classList.add('active');
-        els.tabImage.classList.remove('active');
-        els.panelCamera.hidden = false;
-        els.panelImage.hidden = true;
-      });
-
-      els.chooseImageBtn.addEventListener('click', (e) => { e.stopPropagation(); });
+      els.chooseImageBtn.addEventListener('click', (e) => e.stopPropagation());
       els.dropZone.addEventListener('click', () => { if (els.imagePreviewWrap.hidden) els.fileInput.click(); });
-      els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) decodeBarcodeFile(e.target.files[0]); });
+      els.fileInput.addEventListener('change', (e) => { if (e.target.files?.[0]) scanImage(e.target.files[0]); });
       els.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropZone.classList.add('drag-over'); });
       els.dropZone.addEventListener('dragleave', () => els.dropZone.classList.remove('drag-over'));
       els.dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         els.dropZone.classList.remove('drag-over');
-        if (e.dataTransfer?.files?.[0]) decodeBarcodeFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer?.files?.[0]) scanImage(e.dataTransfer.files[0]);
       });
       els.clearImageBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -374,89 +371,97 @@ async function decodeBarcodeFile(file) {
         els.imagePreviewWrap.hidden = true;
         els.dropPrompt.hidden = false;
       });
-
       els.pasteImageBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         try {
-          if (!navigator.clipboard?.read) {
-            showStatus('On mobile, tap Choose Image to pick a screenshot, or press Ctrl+V on a keyboard.');
-            return;
-          }
           const items = await navigator.clipboard.read();
           for (const item of items) {
-            const mime = item.types.find((t) => t.startsWith('image/'));
-            if (mime) { decodeBarcodeFile(await item.getType(mime)); return; }
+            const m = item.types.find((t) => t.startsWith('image/'));
+            if (m) { scanImage(await item.getType(m)); return; }
           }
           showStatus('No image found in clipboard.', true);
         } catch (_) {
-          showStatus('Press Ctrl+V or Cmd+V directly on the page, or tap Choose Image.');
+          showStatus('Press Ctrl+V / Cmd+V anywhere on the page, or tap Choose Image.');
         }
       });
-
       document.addEventListener('paste', (e) => {
         for (const item of e.clipboardData?.items || []) {
-          if (item.type.startsWith('image/')) {
-            e.preventDefault();
-            const f = item.getAsFile();
-            if (f) decodeBarcodeFile(f);
-            return;
-          }
+          if (item.type.startsWith('image/')) { e.preventDefault(); scanImage(item.getAsFile()); return; }
         }
       });
 
-      els.startCameraBtn.addEventListener('click', async () => {
+      async function startCamera(deviceId = null) {
         try {
-          const { ZXing, reader: r } = await get1DReader();
+          const { reader: r } = await getReader();
+          stopCamera();
+          showStatus('Starting camera...');
+          if (!videoDevices.length) {
+            videoDevices = await r.listVideoInputDevices();
+            const back = videoDevices.findIndex((d) => /back|rear|environment/i.test(d.label));
+            if (back !== -1) currentDeviceIndex = back;
+          }
+          const id = deviceId || videoDevices[currentDeviceIndex]?.deviceId || null;
+          els.switchCameraBtn.hidden = videoDevices.length < 2;
           els.cameraPlaceholder.hidden = true;
           els.cameraVideo.hidden = false;
           els.scanReticle.hidden = false;
           els.cameraControls.hidden = false;
-          r.decodeFromVideoDevice(null, els.cameraVideo, (res) => {
-            if (res) {
-              onBarcodeDecoded(res, ZXing, 'Live camera');
-              stopCam();
-            }
+          r.decodeFromVideoDevice(id, els.cameraVideo, (res) => {
+            if (res) { onDecoded(res, 'Live camera'); stopCamera(); }
           });
+          setTimeout(() => {
+            els.scannerStatus.hidden = true;
+            activeStream = els.cameraVideo.srcObject;
+            const track = activeStream?.getVideoTracks?.()?.[0];
+            const caps = track?.getCapabilities?.() || {};
+            if (caps.zoom) {
+              els.zoomWrap.hidden = false;
+              els.zoomSlider.min = caps.zoom.min ?? 1;
+              els.zoomSlider.max = Math.min(caps.zoom.max ?? 5, 5);
+              els.zoomSlider.oninput = () => {
+                els.zoomValue.textContent = `${Number(els.zoomSlider.value).toFixed(1)}×`;
+                track.applyConstraints({ advanced: [{ zoom: Number(els.zoomSlider.value) }] }).catch(() => {});
+              };
+            }
+            if (caps.torch) {
+              els.torchBtn.hidden = false;
+              els.torchBtn.onclick = async () => {
+                torchOn = !torchOn;
+                await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+                els.torchBtn.textContent = torchOn ? 'Flashlight: On' : 'Flashlight: Off';
+              };
+            }
+          }, 600);
         } catch (_) {
-          stopCam();
-          showStatus('Camera access failed. Use Scan Image mode.', true);
+          stopCamera();
+          showStatus('Camera unavailable. Check permissions or use Scan Image.', true);
         }
-      });
+      }
 
-      function stopCam() {
-        if (reader) { try { reader.reset(); } catch (_) {} }
-        els.cameraVideo.srcObject?.getTracks().forEach((t) => t.stop());
+      function stopCamera() {
+        try { reader?.reset(); } catch (_) {}
+        (els.cameraVideo.srcObject || activeStream)?.getTracks?.().forEach((t) => t.stop());
+        activeStream = null;
         els.cameraVideo.srcObject = null;
         els.cameraVideo.hidden = true;
         els.scanReticle.hidden = true;
         els.cameraControls.hidden = true;
+        els.zoomWrap.hidden = true;
+        els.torchBtn.hidden = true;
         els.cameraPlaceholder.hidden = false;
       }
 
-      els.stopCameraBtn.addEventListener('click', stopCam);
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-
-      els.installAppBtn?.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-        } else {
-          showStatus('To install: open your browser menu and select "Add to Home Screen" or "Install App".');
-        }
+      els.startCameraBtn.addEventListener('click', () => startCamera());
+      els.stopCameraBtn.addEventListener('click', () => stopCamera());
+      els.switchCameraBtn.addEventListener('click', () => {
+        currentDeviceIndex = (currentDeviceIndex + 1) % videoDevices.length;
+        startCamera(videoDevices[currentDeviceIndex].deviceId);
       });
     })();
   </script>
-
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
   </script>
 </body>
