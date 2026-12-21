@@ -3,45 +3,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact &amp; Support</title>
-  <meta name="description" content="Get in touch to report bugs, suggest new QR or barcode formats, or ask questions.">
+  <title>Contact ScanFast — Feedback, Bug Reports &amp; Support</title>
+  <meta name="description" content="Contact the ScanFast team to report a bug, suggest a new QR or barcode feature, or ask a question about our browser-based scanner and generator.">
+  <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand"><span>ScanFast</span></a>
-      <nav class="main-nav" aria-label="Primary">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
+        <span>ScanFast</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
+        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
+        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Page: <strong>Contact &amp; Support</strong></span>
+        <span class="active-mode-pill">Response Time: 24–48 hrs</span>
+      </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="seo-section">
-      <h1>Contact &amp; Feedback</h1>
-      <p>Have a question, found a scanning issue on a specific device, or want to request a new QR/barcode template? Reach out anytime.</p>
+    <section class="hero-intro">
+      <h1>Contact ScanFast</h1>
+      <p class="subtitle">Have a feature idea, bug report, or general question? Send us a message below.</p>
+    </section>
 
-      <div class="info-box">
-        <h2>Support Email</h2>
-        <p>Email us at: <a href="mailto:support@qrscan17@mail.com"><strong>support@qrscan17@gmail.com</strong></a></p>
-        <p>When reporting a bug, please mention your device model, browser name (e.g., Chrome or Safari), and which tool tab you were using.</p>
+    <section class="seo-section" aria-labelledby="contact-form-heading">
+      <h2 id="contact-form-heading">Send a Message</h2>
+      <form id="contactForm">
+        <div class="field-group">
+          <label class="field-label" for="contactTopic">Topic</label>
+          <select id="contactTopic" class="text-input">
+            <option value="Feature Request">Feature Request</option>
+            <option value="Bug Report / Scanning Issue">Bug Report / Scanning Issue</option>
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Privacy / Legal Question">Privacy / Legal Question</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contactName">Your Name</label>
+          <input type="text" id="contactName" class="text-input" placeholder="Enter your name" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contactMessage">Message</label>
+          <textarea id="contactMessage" class="text-input textarea-input" rows="4" placeholder="Describe your feedback, device/browser details, or question..." required></textarea>
+        </div>
+
+        <div class="smart-actions">
+          <button type="submit" class="btn btn-primary">Open in Email App</button>
+          <button type="button" id="copyMsgBtn" class="btn btn-secondary">Copy Message</button>
+        </div>
+      </form>
+
+      <div id="contactStatus" class="status-banner" style="margin: 16px 0 0;" role="status" aria-live="polite" hidden></div>
+    </section>
+    <section class="seo-section" aria-labelledby="support-notes-heading">
+      <h2 id="support-notes-heading">Helpful Details for Bug Reports</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <h3>Reporting a Scan Issue</h3>
+          <p>Let us know your device model, browser (Chrome, Safari, Firefox), and whether the code was a QR code, Wi-Fi QR, or 1D barcode. Please do not share private passwords or sensitive screenshots.</p>
+        </div>
+        <div class="info-box">
+          <h3>Suggesting a New Template</h3>
+          <p>Want a new QR generator template (such as Event Calendar, Location Pin, or Social Profile)? Tell us what format you need and we will prioritize it.</p>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-wrap">
-      <p>&copy; 2026 All Rights Reserved &bull; Browser-First QR &amp; Barcode Utility</p>
-      <nav class="footer-links" aria-label="Footer">
+      <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
+      <nav class="footer-links" aria-label="Footer Navigation">
         <a href="about.html">About</a>
         <a href="privacy-policy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Use</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html" aria-current="page">Contact</a>
       </nav>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      'use strict';
+      const SUPPORT_EMAIL = 'support@scanfast.example';
+      const form = document.getElementById('contactForm');
+      const topicEl = document.getElementById('contactTopic');
+      const nameEl = document.getElementById('contactName');
+      const msgEl = document.getElementById('contactMessage');
+      const copyBtn = document.getElementById('copyMsgBtn');
+      const statusEl = document.getElementById('contactStatus');
+
+      function showNote(text) {
+        statusEl.textContent = text;
+        statusEl.hidden = false;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const topic = topicEl.value;
+        const name = nameEl.value.trim();
+        const body = `Name: ${name}\nTopic: ${topic}\n\n${msgEl.value.trim()}`;
+        const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[ScanFast] ' + topic)}&body=${encodeURIComponent(body)}`;
+        showNote(`Opening your email app to send to ${SUPPORT_EMAIL}...`);
+        window.location.href = mailto;
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const text = `To: ${SUPPORT_EMAIL}\nSubject: [ScanFast] ${topicEl.value}\nName: ${nameEl.value.trim()}\n\n${msgEl.value.trim()}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          showNote('Formatted message copied to clipboard!');
+        } catch (_) {
+          showNote('Unable to copy automatically. Please select and copy the text manually.');
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
