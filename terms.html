@@ -3,51 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Use</title>
-  <meta name="description" content="Terms of use for our free browser-based QR code and barcode scanner and generator.">
+  <title>Terms of Use — ScanFast QR &amp; Barcode Utility</title>
+  <meta name="description" content="ScanFast Terms of Use: Review the terms and conditions for using our free browser-based QR code scanner, Wi-Fi reader, barcode decoder, and QR generator.">
+  <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="index.html" class="brand"><span>ScanFast</span></a>
-      <nav class="main-nav" aria-label="Primary">
+      <a href="index.html" class="brand" aria-label="ScanFast Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+        </svg>
+        <span>ScanFast</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
+        <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
+        <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
         <a href="qr-code-generator.html" class="nav-link">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link">Barcode Generator</a>
       </nav>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Page: <strong>Terms of Use</strong></span>
+        <span class="active-mode-pill">Last Updated: December 2026</span>
+      </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="seo-section">
+    <section class="hero-intro">
       <h1>Terms of Use</h1>
-      <p>By accessing or using this web application, you agree to the following terms:</p>
+      <p class="subtitle">Please review these terms before using ScanFast's scanning and code-generation tools.</p>
+    </section>
 
-      <h2>1. Permitted Use</h2>
-      <p>You may use the scanner and generator tools free of charge for personal, educational, and commercial workflows, provided you do not encode unlawful, malicious, or phishing content.</p>
+    <section class="seo-section">
+      <h2>1. Acceptance of Terms</h2>
+      <p>By accessing or using <strong>ScanFast</strong>, you agree to be bound by these Terms of Use. If you do not agree with any part of these terms, please discontinue use of the website.</p>
 
-      <h2>2. Link Verification Responsibility</h2>
-      <p>QR codes and barcodes can point to external websites or payment requests. Always inspect the decoded destination domain and payment details before opening links or authorizing transactions.</p>
+      <h2>2. Permitted Use</h2>
+      <p>ScanFast is provided free of charge for personal, educational, and commercial utility purposes—including scanning QR codes and barcodes, viewing Wi-Fi QR credentials you are authorized to access, and generating static QR codes or barcodes. You agree not to use ScanFast to generate malicious links, phishing QR codes, or unlawful content.</p>
 
-      <h2>3. Commercial Retail Barcodes</h2>
-      <p>While this tool generates standard 1D barcode graphics (such as EAN-13 and Code 128), selling products in commercial retail channels requires an officially registered GS1 company prefix.</p>
-
+      <h2>3. User Responsibility for Scanned Links &amp; Payments</h2>
+      <p>ScanFast decodes the exact data embedded inside a QR code or barcode and provides a domain safety preview where applicable. However, ScanFast does not verify or endorse third-party websites, payment handles, or files linked inside scanned codes. Always verify destination URLs and UPI recipient details before opening links or completing financial transactions.</p>
       <h2>4. Disclaimer of Warranties</h2>
-      <p>This service is provided "as is" without warranties of any kind. Always test printed QR codes and barcodes across multiple devices before mass printing.</p>
+      <p>ScanFast is provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis without warranties of any kind, either express or implied. While we use industry-standard decoding and encoding libraries, we do not guarantee uninterrupted availability or 100% decoding accuracy for severely damaged, distorted, or non-standard codes. Always test printed QR codes and barcodes before mass production.</p>
+
+      <h2>5. Limitation of Liability</h2>
+      <p>To the fullest extent permitted by applicable law, ScanFast and its creators shall not be liable for any direct, indirect, incidental, or consequential damages resulting from your use of the service, reliance on decoded content, or loss of locally stored browser scan history.</p>
+
+      <h2>6. Changes to Terms</h2>
+      <p>We reserve the right to update or modify these Terms of Use at any time without prior notice. Continued use of ScanFast after changes are posted constitutes acceptance of the revised terms. For questions, visit our <a href="contact.html">Contact page</a>.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-wrap">
-      <p>&copy; 2026 All Rights Reserved &bull; Browser-First QR &amp; Barcode Utility</p>
-      <nav class="footer-links" aria-label="Footer">
+      <p>&copy; 2026 ScanFast &bull; 100% Client-Side QR &amp; Barcode Utility</p>
+      <nav class="footer-links" aria-label="Footer Navigation">
         <a href="about.html">About</a>
         <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="terms.html">Terms of Use</a>
+        <a href="terms.html" aria-current="page">Terms of Use</a>
         <a href="contact.html">Contact</a>
       </nav>
     </div>
   </footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
