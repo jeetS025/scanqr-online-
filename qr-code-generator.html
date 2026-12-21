@@ -1,71 +1,14 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free QR Code &amp; Barcode Generator — URL, UPI, Wi-Fi, vCard &amp; EAN-13</title>
-  <meta name="description" content="Create custom QR codes for URLs, plain text, UPI payments, Wi-Fi networks, and vCard contacts, or generate Code 128 and EAN-13 barcodes with live contrast checking.">
+  <title>ScanFast — Free QR Code &amp; Barcode Generator (URL, Wi-Fi, UPI, vCard)</title>
+  <meta name="description" content="ScanFast QR & Barcode Generator: Create custom QR codes for URLs, Wi-Fi networks, UPI payments, WhatsApp links, vCards, and 1D barcodes with PNG & SVG download.">
   <meta name="theme-color" content="#0f172a">
   <link rel="canonical" href="https://pages.dev">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        "name": "ScanFast — QR Code & Barcode Generator",
-        "url": "https://pages.dev",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "All",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "How do I create a QR code for a UPI payment or Wi-Fi network?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Select the UPI Payment or Wi-Fi Login template tab, enter your UPI ID, payee name, optional amount, or SSID and password, and the preview updates immediately."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What error correction level should I pick?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Choose M (15% recovery) for clean digital or compact codes, or H (30% recovery) when codes face print wear, small sizing, or minor surface damage."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why does the generator warn about low color contrast?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Camera scanners rely on luminance difference between dark modules and light backgrounds. Low contrast can prevent reliable decoding even when a code looks clear to the eye."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How does EAN-13 checksum validation work?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "EAN-13 uses a 13-digit standard where the 13th digit is a weighted check digit computed from the first 12 digits. Entering 12 digits computes the check digit automatically, while 13 digits verifies validity."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
 </head>
 <body>
   <header class="site-header">
@@ -79,207 +22,195 @@
         </svg>
         <span>ScanFast</span>
       </a>
-
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">QR Scanner</a>
-        <a href="image-qr-scanner.html" class="nav-link">Image Scanner</a>
+        <a href="image-qrscanner.html" class="nav-link">Image Scanner</a>
         <a href="wifi-scanner.html" class="nav-link">WiFi Scanner</a>
         <a href="barcode-scanner.html" class="nav-link">Barcode Scanner</a>
-        <a href="index.html#whatsapp-scanner" class="nav-link">WhatsApp Scanner</a>
-        <a href="qr-code-generator.html" class="nav-link active" aria-current="page">QR Generator</a>
-        <a href="qr-code-generator.html#barcode-1d" class="nav-link">Barcode Generator</a>
+        <a href="qr-code-generator.html" class="nav-link active" aria-current="page" id="navQrGen">QR Generator</a>
+        <a href="qr-code-generator.html#barcode" class="nav-link" id="navBcGen">Barcode Generator</a>
       </nav>
-
       <div class="nav-actions">
         <button type="button" id="installAppBtn" class="btn btn-primary btn-sm">Install App</button>
+      </div>
+    </div>
+    <div class="active-page-bar">
+      <div class="container active-page-inner">
+        <span class="active-dot" aria-hidden="true"></span>
+        <span>Current Tool: <strong id="currentToolTitle">QR Code &amp; Barcode Generator</strong></span>
+        <span class="active-mode-pill" id="activeModeIndicator">Template: Website URL</span>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
     <section class="hero-intro">
-      <h1>QR Code &amp; 1D Barcode Generator</h1>
-      <p class="subtitle">Live client-side generation for URLs, text, UPI, Wi-Fi, vCard contacts, Code 128, and EAN-13.</p>
+      <h1>Free Custom QR Code &amp; Barcode Generator</h1>
+      <p class="subtitle">Create high-resolution QR codes for URLs, Wi-Fi, UPI payments, WhatsApp, vCards, and retail barcodes — 100% private in your browser.</p>
     </section>
 
-    <section class="scanner-card generator-card" aria-label="QR and Barcode Generator">
-      <div class="template-tabs" role="tablist" aria-label="Code Templates">
-        <button type="button" role="tab" class="tab-btn active" data-template="url" aria-selected="true">Website URL</button>
-        <button type="button" role="tab" class="tab-btn" data-template="text" aria-selected="false">Plain Text</button>
-        <button type="button" role="tab" class="tab-btn" data-template="upi" aria-selected="false">UPI Payment</button>
-        <button type="button" role="tab" class="tab-btn" data-template="wifi" aria-selected="false">Wi-Fi Login</button>
-        <button type="button" role="tab" class="tab-btn" data-template="vcard" aria-selected="false">vCard Contact</button>
-        <button type="button" role="tab" id="barcode-1d" class="tab-btn" data-template="barcode" aria-selected="false">1D Barcode</button>
+    <section class="scanner-card generator-card" aria-label="QR Code and Barcode Generator">
+      <div class="template-tabs" role="tablist" aria-label="Generator Template">
+        <button type="button" role="tab" class="tab-btn active" data-tpl="url" data-label="Website URL" aria-selected="true">URL</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="wifi" data-label="Wi-Fi Network" aria-selected="false">Wi-Fi</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="upi" data-label="UPI Payment" aria-selected="false">UPI Pay</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="whatsapp" data-label="WhatsApp Chat" aria-selected="false">WhatsApp</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="vcard" data-label="vCard Contact" aria-selected="false">vCard</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="text" data-label="Plain Text" aria-selected="false">Text</button>
+        <button type="button" role="tab" class="tab-btn" data-tpl="barcode" data-label="1D Barcode" aria-selected="false">1D Barcode</button>
       </div>
 
+      <div id="tabFlashBanner" class="tab-flash-banner" aria-live="polite" hidden></div>
       <div class="generator-body">
-        <div class="generator-controls">
-          <div class="template-fields" data-fields="url">
-            <label class="field-label" for="urlInput">Website URL</label>
-            <input type="url" id="urlInput" class="text-input" value="https://pages.dev" placeholder="https://example.com">
-          </div>
-
-          <div class="template-fields" data-fields="text" hidden>
-            <label class="field-label" for="plainTextInput">Plain Text</label>
-            <textarea id="plainTextInput" class="text-input textarea-input" rows="3" placeholder="Enter any message, note, or code...">Hello from ScanFast</textarea>
-          </div>
-
-          <div class="template-fields" data-fields="upi" hidden>
+        <div class="form-column">
+          <!-- URL Form -->
+          <div class="tpl-fields" data-fields="url">
             <div class="field-group">
-              <label class="field-label" for="upiIdInput">UPI ID (VPA)</label>
-              <input type="text" id="upiIdInput" class="text-input" value="merchant@upi" placeholder="name@bank">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="upiNameInput">Payee Name</label>
-              <input type="text" id="upiNameInput" class="text-input" value="ScanFast Store" placeholder="Recipient or business name">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="upiAmountInput">Amount in INR (Optional)</label>
-              <input type="number" id="upiAmountInput" class="text-input" min="0.01" step="0.01" placeholder="e.g. 250.00">
+              <label class="field-label" for="inUrl">Website URL</label>
+              <input type="url" id="inUrl" class="text-input" placeholder="https://example.com" value="https://pages.dev">
             </div>
           </div>
 
-          <div class="template-fields" data-fields="wifi" hidden>
+          <!-- Wi-Fi Form -->
+          <div class="tpl-fields" data-fields="wifi" hidden>
             <div class="field-group">
-              <label class="field-label" for="wifiSsidInput">Network Name (SSID)</label>
-              <input type="text" id="wifiSsidInput" class="text-input" value="HomeWiFi" placeholder="Wi-Fi SSID">
+              <label class="field-label" for="inWifiSsid">Network Name (SSID)</label>
+              <input type="text" id="inWifiSsid" class="text-input" placeholder="MyHomeWiFi">
             </div>
             <div class="field-group">
-              <label class="field-label" for="wifiPasswordInput">Password</label>
-              <input type="text" id="wifiPasswordInput" class="text-input" value="SecretPass123" placeholder="Wi-Fi password">
+              <label class="field-label" for="inWifiPass">Password</label>
+              <input type="text" id="inWifiPass" class="text-input" placeholder="Enter Wi-Fi password">
             </div>
             <div class="field-group">
-              <label class="field-label" for="wifiSecurityInput">Security Type</label>
-              <select id="wifiSecurityInput" class="text-input">
+              <label class="field-label" for="inWifiSec">Security Type</label>
+              <select id="inWifiSec" class="text-input">
                 <option value="WPA" selected>WPA / WPA2 / WPA3</option>
                 <option value="WEP">WEP</option>
-                <option value="nopass">None (Open)</option>
+                <option value="nopass">None (Open Network)</option>
               </select>
             </div>
           </div>
 
-          <div class="template-fields" data-fields="vcard" hidden>
+          <!-- UPI Form -->
+          <div class="tpl-fields" data-fields="upi" hidden>
             <div class="field-group">
-              <label class="field-label" for="vcardNameInput">Full Name</label>
-              <input type="text" id="vcardNameInput" class="text-input" value="Alex Rivera" placeholder="Full name">
+              <label class="field-label" for="inUpiId">UPI ID (VPA)</label>
+              <input type="text" id="inUpiId" class="text-input" placeholder="merchant@upi">
             </div>
             <div class="field-group">
-              <label class="field-label" for="vcardPhoneInput">Phone</label>
-              <input type="tel" id="vcardPhoneInput" class="text-input" value="+919876543210" placeholder="+91 98765 43210">
+              <label class="field-label" for="inUpiName">Payee / Store Name</label>
+              <input type="text" id="inUpiName" class="text-input" placeholder="ScanFast Store">
             </div>
             <div class="field-group">
-              <label class="field-label" for="vcardEmailInput">Email</label>
-              <input type="email" id="vcardEmailInput" class="text-input" value="alex@example.com" placeholder="name@example.com">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="vcardOrgInput">Organization</label>
-              <input type="text" id="vcardOrgInput" class="text-input" value="ScanFast Labs" placeholder="Company or organization">
+              <label class="field-label" for="inUpiAmt">Amount in INR (Optional)</label>
+              <input type="number" id="inUpiAmt" class="text-input" placeholder="100" min="1" step="any">
             </div>
           </div>
 
-          <div class="template-fields" data-fields="barcode" hidden>
+          <!-- WhatsApp Form -->
+          <div class="tpl-fields" data-fields="whatsapp" hidden>
             <div class="field-group">
-              <label class="field-label" for="barcodeFormatSelect">Barcode Standard</label>
-              <select id="barcodeFormatSelect" class="text-input">
-                <option value="CODE128" selected>Code 128 (Alphanumeric)</option>
+              <label class="field-label" for="inWaPhone">Phone Number (with Country Code, no +)</label>
+              <input type="tel" id="inWaPhone" class="text-input" placeholder="919876543210">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inWaMsg">Pre-filled Message (Optional)</label>
+              <textarea id="inWaMsg" class="text-input textarea-input" rows="2" placeholder="Hello! I scanned your QR code."></textarea>
+            </div>
+          </div>
+
+          <!-- vCard Form -->
+          <div class="tpl-fields" data-fields="vcard" hidden>
+            <div class="field-group">
+              <label class="field-label" for="inVcName">Full Name</label>
+              <input type="text" id="inVcName" class="text-input" placeholder="Rahul Sharma">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inVcPhone">Phone Number</label>
+              <input type="tel" id="inVcPhone" class="text-input" placeholder="+91 98765 43210">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inVcEmail">Email Address</label>
+              <input type="email" id="inVcEmail" class="text-input" placeholder="rahul@example.com">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inVcOrg">Company / Organization (Optional)</label>
+              <input type="text" id="inVcOrg" class="text-input" placeholder="ScanFast">
+            </div>
+          </div>
+
+          <!-- Plain Text Form -->
+          <div class="tpl-fields" data-fields="text" hidden>
+            <div class="field-group">
+              <label class="field-label" for="inText">Text or Note</label>
+              <textarea id="inText" class="text-input textarea-input" rows="3" placeholder="Enter any text, coupon code, or message..."></textarea>
+            </div>
+          </div>
+
+          <!-- 1D Barcode Form -->
+          <div class="tpl-fields" data-fields="barcode" hidden>
+            <div class="field-group">
+              <label class="field-label" for="inBcFormat">Barcode Format</label>
+              <select id="inBcFormat" class="text-input">
+                <option value="CODE128" selected>Code 128 (Alphanumeric / Shipping)</option>
                 <option value="EAN13">EAN-13 (12 or 13 digits)</option>
+                <option value="UPC">UPC-A (11 or 12 digits)</option>
+                <option value="CODE39">Code 39 (Inventory / ID)</option>
               </select>
             </div>
             <div class="field-group">
-              <label class="field-label" for="barcodeValueInput">Barcode Data</label>
-              <input type="text" id="barcodeValueInput" class="text-input" value="SCAN-128-2026" placeholder="Enter value or digits">
+              <label class="field-label" for="inBcVal">Barcode Value</label>
+              <input type="text" id="inBcVal" class="text-input" placeholder="SCANFAST-2026" value="SCANFAST-2026">
             </div>
-<div class="custom-grid">
-            <div class="field-group">
-              <label class="field-label" for="fgColorInput">Foreground Color</label>
-              <input type="color" id="fgColorInput" class="color-input" value="#0f172a">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="bgColorInput">Background Color</label>
-              <input type="color" id="bgColorInput" class="color-input" value="#ffffff">
-            </div>
-            <div class="field-group" id="eccGroup">
-              <label class="field-label" for="eccSelect">Error Correction</label>
-              <select id="eccSelect" class="text-input">
-                <option value="M" selected>M (15% recovery)</option>
-                <option value="H">H (30% recovery)</option>
-              </select>
-            </div>
+            <p id="bcStatusNote" class="checksum-note">Ready to generate Code 128 barcode.</p>
           </div>
 
-          <div id="contrastWarning" class="status-banner error contrast-banner" role="alert" hidden>
-            Low contrast detected between foreground and background colors. Scanners may fail to read this code—use dark modules on a light background.
+          <!-- Shared Color & Size Customization -->
+          <div class="custom-grid">
+            <div>
+              <label class="field-label" for="fgColor">Foreground</label>
+              <input type="color" id="fgColor" class="color-input" value="#0f172a">
+            </div>
+            <div>
+              <label class="field-label" for="bgColor">Background</label>
+              <input type="color" id="bgColor" class="color-input" value="#ffffff">
+            </div>
+            <div id="eccWrap">
+              <label class="field-label" for="eccLevel">Error Correction</label>
+              <select id="eccLevel" class="text-input">
+                <option value="L">Low (7%)</option>
+                <option value="M" selected>Medium (15%)</option>
+                <option value="Q">Quartile (25%)</option>
+                <option value="H">High (30%)</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <div class="preview-column">
-          <div class="preview-box" id="previewBox" aria-live="polite">
-            <div id="qrPreviewContainer" class="qr-preview-container"></div>
-            <svg id="barcodeSvg" class="barcode-svg" hidden></svg>
-            <canvas id="barcodeCanvas" hidden></canvas>
-          </div>
-          <p id="encodedPreviewLabel" class="encoded-payload"></p>
-
+          <div id="previewBox" class="preview-box" aria-live="polite"></div>
+          <div id="encodedPayload" class="encoded-payload">https://pages.dev</div>
           <div class="export-actions">
             <button type="button" id="downloadPngBtn" class="btn btn-primary btn-sm">Download PNG</button>
             <button type="button" id="downloadSvgBtn" class="btn btn-secondary btn-sm">Download SVG</button>
-            <button type="button" id="shareImageBtn" class="btn btn-secondary btn-sm">Share Image</button>
+            <button type="button" id="copyPayloadBtn" class="btn btn-secondary btn-sm">Copy Payload</button>
           </div>
         </div>
       </div>
-    </section>
 
-    <section class="seo-section" aria-labelledby="how-create-heading">
-      <h2 id="how-create-heading">How to Create a QR Code</h2>
-      <ol class="steps-list">
-        <li>
-          <strong>Pick a Template Tab:</strong> Choose Website URL, Plain Text, UPI Payment, Wi-Fi Login, vCard Contact, or 1D Barcode.
-        </li>
-        <li>
-          <strong>Fill In Payload Fields:</strong> Enter your link, payment details, network credentials, contact info, or barcode digits. EAN-13 inputs validate and compute the check digit automatically.
-        </li>
-        <li>
-          <strong>Tune Colors and Export:</strong> Pick foreground and background colors, choose error correction level M or H, verify contrast, and export PNG or SVG or share directly from your device.
-        </li>
-      </ol>
-    </section>
-
-    <section class="seo-section" aria-labelledby="best-practices-heading">
-      <h2 id="best-practices-heading">Scannability Best Practices</h2>
-      <ul class="steps-list">
-        <li>
-          <strong>Maintain Strong Luminance Contrast:</strong> Pair dark foreground modules with a light background. Inverted or pastel combinations reduce camera edge detection.
-        </li>
-        <li>
-          <strong>Keep Quiet Zones Clear:</strong> Leave unobstructed margin space around QR codes and 1D barcodes so optical readers detect boundaries cleanly.
-        </li>
-        <li>
-          <strong>Match Error Correction to Print Conditions:</strong> Use <strong>M</strong> for crisp screens and clean labels; switch to <strong>H</strong> when codes may experience scuffing or small print dimensions.
-        </li>
-        <li>
-          <strong>Test Across Devices Before Printing:</strong> Scan generated codes with both iOS and Android camera apps at expected viewing distances.
-        </li>
-      </ul>
+      <p class="card-footer-note">Generated 100% locally in your browser. Zero tracking, no expiration, never expires.</p>
     </section>
 
     <section class="seo-section" aria-labelledby="gen-faq-heading">
-      <h2 id="gen-faq-heading">Frequently Asked Questions</h2>
+      <h2 id="gen-faq-heading">QR &amp; Barcode Generator FAQ</h2>
       <div class="faq-list">
-        <details class="faq-item">
-          <summary>How do I create a QR code for a UPI payment or Wi-Fi network?</summary>
-          <p>Select the <strong>UPI Payment</strong> or <strong>Wi-Fi Login</strong> tab and enter your fields. The generator formats <code>upi://pay</code> links and <code>WIFI:</code> strings automatically in real time.</p>
+        <details class="faq-item" open>
+          <summary>Do QR codes created with ScanFast ever expire?</summary>
+          <p>Never. ScanFast generates static, standards-compliant QR codes directly inside your browser without redirect middlemen—they work forever with unlimited scans.</p>
         </details>
         <details class="faq-item">
-          <summary>What error correction level should I pick?</summary>
-          <p>Use <strong>M</strong> for standard digital or compact labels, and <strong>H</strong> when higher damage tolerance is helpful for print wear.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Why does the generator warn about low color contrast?</summary>
-          <p>Scanners require sufficient brightness separation between code modules and the background. Low contrast can cause scan failures even when colors look legible at a glance.</p>
-        </details>
-        <details class="faq-item">
-          <summary>How does EAN-13 checksum validation work?</summary>
-          <p>EAN-13 relies on a 13th check digit calculated from the preceding 12 digits using alternating weights of 1 and 3. Entering 12 digits derives the check digit; entering 13 digits verifies validity.</p>
+          <summary>Can I print the downloaded SVG or PNG files on packaging?</summary>
+          <p>Yes. Download the <strong>SVG</strong> file for infinitely sharp vector printing on product boxes, posters, and business cards, or <strong>PNG</strong> for digital sharing.</p>
         </details>
       </div>
     </section>
@@ -296,14 +227,250 @@
       </nav>
     </div>
   </footer>
+  <script>
+    (() => {
+      'use strict';
+      const QRCODE_CDN = ['https:', '', 'cdn.jsdelivr.net', 'npm', 'qrcode-generator@1.4.4', 'qrcode.min.js'].join('/');
+      const JSBARCODE_CDN = ['https:', '', 'cdn.jsdelivr.net', 'npm', 'jsbarcode@3.11.6', 'dist', 'JsBarcode.all.min.js'].join('/');
 
+      let activeTpl = 'url';
+      let currentSvgMarkup = '';
+      let flashTimer = null;
 
-  <script src="generator.js" defer></script>
+      const els = {
+        tabs: document.querySelectorAll('.template-tabs .tab-btn'),
+        fieldGroups: document.querySelectorAll('.tpl-fields'),
+        tabFlashBanner: document.getElementById('tabFlashBanner'),
+        activeModeIndicator: document.getElementById('activeModeIndicator'),
+        currentToolTitle: document.getElementById('currentToolTitle'),
+        navQrGen: document.getElementById('navQrGen'),
+        navBcGen: document.getElementById('navBcGen'),
+        previewBox: document.getElementById('previewBox'),
+        encodedPayload: document.getElementById('encodedPayload'),
+        fgColor: document.getElementById('fgColor'),
+        bgColor: document.getElementById('bgColor'),
+        eccLevel: document.getElementById('eccLevel'),
+        eccWrap: document.getElementById('eccWrap'),
+        bcStatusNote: document.getElementById('bcStatusNote'),
+        downloadPngBtn: document.getElementById('downloadPngBtn'),
+        downloadSvgBtn: document.getElementById('downloadSvgBtn'),
+        copyPayloadBtn: document.getElementById('copyPayloadBtn')
+      };
+
+      function loadScript(src, globalCheck) {
+        return new Promise((resolve, reject) => {
+          if (globalCheck()) return resolve();
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      function buildPayload() {
+        switch (activeTpl) {
+          case 'url':
+            return (document.getElementById('inUrl').value || '').trim() || 'https://pages.dev';
+          case 'wifi': {
+            const ssid = document.getElementById('inWifiSsid').value || 'MyNetwork';
+            const pass = document.getElementById('inWifiPass').value || '';
+            const sec = document.getElementById('inWifiSec').value;
+            const esc = (v) => v.replace(/([\\;,:"])/g, '\\$1');
+            return `WIFI:T:${sec};S:${esc(ssid)};P:${sec === 'nopass' ? '' : esc(pass)};;`;
+          }
+          case 'upi': {
+            const pa = (document.getElementById('inUpiId').value || '').trim() || 'merchant@upi';
+            const pn = (document.getElementById('inUpiName').value || '').trim();
+            const am = (document.getElementById('inUpiAmt').value || '').trim();
+            const params = new URLSearchParams({ pa, cu: 'INR' });
+            if (pn) params.set('pn', pn);
+            if (am && Number(am) > 0) params.set('am', am);
+            return `upi://pay?${params.toString()}`;
+          }
+          case 'whatsapp': {
+            const phone = (document.getElementById('inWaPhone').value || '').replace(/\D/g, '') || '919876543210';
+            const msg = (document.getElementById('inWaMsg').value || '').trim();
+            const base = ['https:', '', 'wa.me', phone].join('/');
+            return msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+          }
+          case 'vcard': {
+            const fn = (document.getElementById('inVcName').value || '').trim() || 'ScanFast User';
+            const tel = (document.getElementById('inVcPhone').value || '').trim();
+            const email = (document.getElementById('inVcEmail').value || '').trim();
+            const org = (document.getElementById('inVcOrg').value || '').trim();
+            return ['BEGIN:VCARD', 'VERSION:3.0', `FN:${fn}`, org ? `ORG:${org}` : '', tel ? `TEL:${tel}` : '', email ? `EMAIL:${email}` : '', 'END:VCARD'].filter(Boolean).join('\n');
+          }
+          case 'text':
+            return (document.getElementById('inText').value || '').trim() || 'Hello from ScanFast!';
+          case 'barcode':
+            return (document.getElementById('inBcVal').value || '').trim() || 'SCANFAST-2026';
+          default:
+            return 'https://pages.dev';
+        }
+      }
+
+      async function renderCode() {
+        const payload = buildPayload();
+        const fg = els.fgColor.value;
+        const bg = els.bgColor.value;
+        els.encodedPayload.textContent = payload;
+
+        if (activeTpl === 'barcode') {
+          try {
+            await loadScript(JSBARCODE_CDN, () => typeof window.JsBarcode === 'function');
+            const fmt = document.getElementById('inBcFormat').value;
+            const svg = document.createElementNS('http://w3.org', 'svg');
+            window.JsBarcode(svg, payload, {
+              format: fmt,
+              lineColor: fg,
+              background: bg,
+              width: 2,
+              height: 95,
+              displayValue: true,
+              margin: 12
+            });
+            els.previewBox.innerHTML = '';
+            els.previewBox.appendChild(svg);
+            currentSvgMarkup = new XMLSerializer().serializeToString(svg);
+            els.bcStatusNote.textContent = `Valid ${fmt} barcode generated.`;
+            els.bcStatusNote.classList.remove('invalid');
+          } catch (_) {
+            els.bcStatusNote.textContent = 'Invalid input length or characters for selected barcode format.';
+            els.bcStatusNote.classList.add('invalid');
+          }
+          return;
+        }
+
+        try {
+          await loadScript(QRCODE_CDN, () => typeof window.qrcode === 'function');
+          const qr = window.qrcode(0, els.eccLevel.value);
+          qr.addData(payload);
+          qr.make();
+
+          const count = qr.getModuleCount();
+          const pad = 4;
+          const total = count + pad * 2;
+          let rects = `<rect width="100%" height="100%" fill="${bg}"/>`;
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1" fill="${fg}"/>`;
+              }
+            }
+          }
+          currentSvgMarkup = `<svg xmlns="http://w3.org" viewBox="0 0 ${total} ${total}" width="240" height="240" shape-rendering="crispEdges">${rects}</svg>`;
+          els.previewBox.innerHTML = currentSvgMarkup;
+        } catch (_) {
+          els.previewBox.textContent = 'Text too long for QR code. Shorten input or lower Error Correction.';
+        }
+      }
+
+      function selectTemplate(tpl, shouldFlash = true) {
+        activeTpl = tpl;
+        const isBc = tpl === 'barcode';
+        let activeBtn = null;
+        let label = 'Website URL';
+
+        els.tabs.forEach((b) => {
+          const match = b.dataset.tpl === tpl;
+          b.classList.toggle('active', match);
+          b.setAttribute('aria-selected', String(match));
+          if (match) {
+            activeBtn = b;
+            label = b.dataset.label || tpl;
+          }
+        });
+
+        els.fieldGroups.forEach((fg) => { fg.hidden = fg.dataset.fields !== tpl; });
+        els.eccWrap.hidden = isBc;
+
+        if (els.currentToolTitle) {
+          els.currentToolTitle.textContent = isBc ? '1D Barcode Generator' : 'QR Code Generator';
+        }
+        if (els.navQrGen && els.navBcGen) {
+          els.navQrGen.classList.toggle('active', !isBc);
+          els.navBcGen.classList.toggle('active', isBc);
+        }
+        if (els.activeModeIndicator) {
+          els.activeModeIndicator.textContent = `Template: ${label}`;
+          els.activeModeIndicator.classList.remove('flash');
+          void els.activeModeIndicator.offsetWidth;
+          els.activeModeIndicator.classList.add('flash');
+        }
+        if (shouldFlash && activeBtn && els.tabFlashBanner) {
+          activeBtn.classList.remove('tab-flash');
+          void activeBtn.offsetWidth;
+          activeBtn.classList.add('tab-flash');
+          clearTimeout(flashTimer);
+          els.tabFlashBanner.textContent = `Active Template: ${label}`;
+          els.tabFlashBanner.hidden = false;
+          flashTimer = setTimeout(() => { els.tabFlashBanner.hidden = true; }, 1600);
+        }
+
+        renderCode();
+      }
+
+      els.tabs.forEach((btn) => btn.addEventListener('click', () => selectTemplate(btn.dataset.tpl, true)));
+      document.querySelectorAll('.form-column input, .form-column select, .form-column textarea').forEach((el) => {
+        el.addEventListener('input', renderCode);
+        el.addEventListener('change', renderCode);
+      });
+
+      els.downloadSvgBtn.addEventListener('click', () => {
+        if (!currentSvgMarkup) return;
+        const blob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `scanfast-${activeTpl}.svg`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      els.downloadPngBtn.addEventListener('click', () => {
+        if (!currentSvgMarkup) return;
+        const img = new Image();
+        const svgBlob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = activeTpl === 'barcode' ? 2 : 4;
+          canvas.width = (img.width || 240) * scale;
+          canvas.height = (img.height || 240) * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((pngBlob) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(pngBlob);
+            a.download = `scanfast-${activeTpl}.png`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }, 'image/png');
+        };
+        img.src = url;
+      });
+
+      els.copyPayloadBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(buildPayload());
+        els.copyPayloadBtn.textContent = 'Copied!';
+        setTimeout(() => { els.copyPayloadBtn.textContent = 'Copy Payload'; }, 1400);
+      });
+
+      function checkHash() {
+        if (window.location.hash === '#barcode') selectTemplate('barcode', false);
+      }
+      window.addEventListener('hashchange', checkHash);
+      if (window.location.hash === '#barcode') {
+        selectTemplate('barcode', false);
+      } else {
+        renderCode();
+      }
+    })();
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
   </script>
 </body>
