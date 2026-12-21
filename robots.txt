@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://scanqr-online.pages.dev/sitemap.xml
+Sitemap: https://pages.dev
